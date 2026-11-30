@@ -57,6 +57,8 @@ export function GroupFilterSidebar({
 
   // Long checkbox groups (e.g. ~100 specialisaties) show 8 options plus the chosen ones until expanded.
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({})
+  // An open picker panel must escape the panel's scroll box and sit above the cards (as on opleidingen).
+  const [pickerOpen, setPickerOpen] = React.useState(false)
   const keys = ['q', 'prijsMin', 'prijsMax', ...groups.map((g) => g.key)]
   const hasActive = keys.some((k) => params.get(k))
   const count = (g: string, v: string) => facets[g]?.[v] ?? 0
@@ -66,7 +68,7 @@ export function GroupFilterSidebar({
   const box: React.CSSProperties = { height: 40, width: '100%', padding: '0 12px', border: '0.5px solid var(--neutral-200)', borderRadius: 'var(--radius-sm)', background: 'var(--surface-card)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-strong)' }
 
   return (
-    <aside className="bl-filter-panel" style={{ position: 'sticky', top: 88, alignSelf: 'start', zIndex: 1, background: 'var(--surface-card)', border: '0.5px solid var(--border-hairline)', borderRadius: 'var(--radius-md)', padding: '28px 24px' }}>
+    <aside className={'bl-filter-panel' + (pickerOpen ? ' is-cat-open' : '')} style={{ position: 'sticky', top: 88, alignSelf: 'start', zIndex: pickerOpen ? 40 : 1, background: 'var(--surface-card)', border: '0.5px solid var(--border-hairline)', borderRadius: 'var(--radius-md)', padding: '28px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-display-regular)', fontSize: 20, color: 'var(--text-brand)' }}>Filters</span>
         {hasActive ? (
@@ -93,7 +95,7 @@ export function GroupFilterSidebar({
           <div key={g.key} style={{ marginBottom: 26 }}>
             <span style={labelStyle}>{g.name}</span>
             {g.ui === 'mega' && g.multi ? (
-              <MegaPicker group={g} value={value} counts={facets[g.key]} onToggle={(v) => toggle(g, v)} buttonStyle={selectStyle} />
+              <MegaPicker group={g} value={value} counts={facets[g.key]} onToggle={(v) => toggle(g, v)} buttonStyle={selectStyle} onOpenChange={setPickerOpen} />
             ) : g.multi ? (
               <div style={{ display: 'grid', gap: 9 }}>
                 {(g.options.length > 12 && !expanded[g.key] ? g.options.filter((o, i) => i < 8 || value.split(',').includes(o.value)) : g.options).map((o, i, shown) => {
@@ -156,14 +158,17 @@ function MegaPicker({
   counts,
   onToggle,
   buttonStyle,
+  onOpenChange,
 }: {
   group: MerkenGroup
   value: string
   counts?: Record<string, number>
   onToggle: (value: string) => void
   buttonStyle: React.CSSProperties
+  onOpenChange: (open: boolean) => void
 }) {
   const [open, setOpen] = React.useState(false)
+  React.useEffect(() => onOpenChange(open), [open, onOpenChange])
   const ref = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     if (!open) return
