@@ -42,7 +42,15 @@ export function AuthForm({
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
-      throw new Error(data?.errors?.[0]?.message || 'E-mailadres of wachtwoord is onjuist.')
+      // Payload's messages are English; show Dutch ones (round 5).
+      const raw = String(data?.errors?.[0]?.message || '')
+      throw new Error(
+        res.status === 423 || /locked/i.test(raw)
+          ? 'Te veel mislukte pogingen. Je account is 10 minuten geblokkeerd; probeer het daarna opnieuw of stel je wachtwoord opnieuw in.'
+          : /verif/i.test(raw)
+            ? 'Bevestig eerst je e-mailadres via de link in je mailbox.'
+            : 'E-mailadres of wachtwoord is onjuist.',
+      )
     }
     const data = await res.json()
     return data?.user || null
@@ -162,6 +170,11 @@ export function AuthForm({
       ) : null}
       <Input label="E-mailadres" type="email" placeholder="jouw@email.be" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <Input label="Wachtwoord" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      {!register ? (
+        <a href={`/wachtwoord-vergeten${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="bl-textlink" style={{ alignSelf: 'flex-end', margin: '-6px 0 0', fontFamily: 'var(--font-ui)', fontSize: 13 }}>
+          Wachtwoord vergeten?
+        </a>
+      ) : null}
 
       {error ? (
         <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--status-error)', background: 'var(--status-error-bg)', borderRadius: 'var(--radius-sm)', padding: '10px 14px' }}>

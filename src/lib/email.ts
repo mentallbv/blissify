@@ -19,13 +19,13 @@ function escapeHtml(s: string): string {
 }
 
 /** Wraps plain lines into a minimal branded HTML body. Each line is escaped. */
-export function emailHtml(lines: string[]): string {
+export function emailHtml(lines: string[], buttonLabel = 'E-mailadres bevestigen'): string {
   const body = lines
     .map((l) => {
       if (l === '') return '<div style="height:12px"></div>'
       if (/^https?:\/\/\S+$/.test(l)) {
         const safeUrl = escapeHtml(l)
-        return `<p style="margin:20px 0"><a href="${safeUrl}" style="display:inline-block;background:#5A697C;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-size:14px">E-mailadres bevestigen</a></p>`
+        return `<p style="margin:20px 0"><a href="${safeUrl}" style="display:inline-block;background:#5A697C;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-size:14px">${escapeHtml(buttonLabel)}</a></p>`
       }
       return `<p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#2C3440">${escapeHtml(l)}</p>`
     })

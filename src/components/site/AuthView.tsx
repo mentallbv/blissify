@@ -8,8 +8,18 @@ export function AuthView({
   initialTier,
   initialBilling,
   registrationPricing,
+  title,
+  intro,
+  notice,
+  children,
 }: {
-  mode: 'inloggen' | 'registreren'
+  mode: 'inloggen' | 'registreren' | 'wachtwoord'
+  /** Wachtwoord pages: own heading, intro and form instead of AuthForm. */
+  title?: string
+  intro?: string
+  /** Shown above the form, e.g. after a password reset. */
+  notice?: string
+  children?: React.ReactNode
   initialRole?: 'trainer' | 'brand'
   initialTier?: string
   initialBilling?: 'yearly' | 'monthly'
@@ -19,13 +29,14 @@ export function AuthView({
   }
 }) {
   const register = mode === 'registreren'
-  const heading = register ? 'Account aanmaken' : 'Inloggen'
-  const subtitle = register
+  const heading = title || (register ? 'Account aanmaken' : 'Inloggen')
+  const subtitle = intro ? intro : register
     ? 'Kies de categorie die bij jouw onderneming past: salons & professionals of merken & leveranciers. De betaalde abonnementen zijn bedoeld voor professionele klanten. Bij registratie vragen we jouw ondernemingsgegevens.'
     : 'Log in om jouw profiel en publicaties te beheren.'
-  const switchText = register ? 'Heb je al een account?' : 'Nog geen aanbieder?'
-  const switchLink = register ? 'Inloggen' : 'Bekijk de abonnementen'
-  const switchHref = register ? '/inloggen' : '/abonnementen-tarieven'
+  const backToLogin = register || mode === 'wachtwoord'
+  const switchText = register ? 'Heb je al een account?' : mode === 'wachtwoord' ? 'Weet je je wachtwoord weer?' : 'Nog geen aanbieder?'
+  const switchLink = backToLogin ? 'Inloggen' : 'Bekijk de abonnementen'
+  const switchHref = backToLogin ? '/inloggen' : '/abonnementen-tarieven'
 
   return (
     <div className="bl-auth-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: '100vh' }}>
@@ -54,13 +65,20 @@ export function AuthView({
           </h1>
           <p style={{ fontFamily: 'var(--font-ui)', fontWeight: 'var(--fw-ui-regular)', fontSize: 14, color: 'var(--text-body)', margin: '8px 0 28px' }}>{subtitle}</p>
 
-          <AuthForm
-            mode={mode}
-            initialRole={initialRole}
-            initialTier={initialTier}
-            initialBilling={initialBilling}
-            registrationPricing={registrationPricing}
-          />
+          {notice ? (
+            <div role="status" style={{ fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.5, color: 'var(--status-success)', background: 'var(--surface-soft)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', margin: '0 0 16px' }}>
+              {notice}
+            </div>
+          ) : null}
+          {children ?? (
+            <AuthForm
+              mode={mode === 'registreren' ? 'registreren' : 'inloggen'}
+              initialRole={initialRole}
+              initialTier={initialTier}
+              initialBilling={initialBilling}
+              registrationPricing={registrationPricing}
+            />
+          )}
 
           <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 'var(--fw-ui-regular)', fontSize: 13, color: 'var(--text-body)', marginTop: 24, textAlign: 'center' }}>
             {switchText}{' '}
