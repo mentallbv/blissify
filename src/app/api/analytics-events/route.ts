@@ -30,14 +30,14 @@ export async function POST(req: Request) {
       const ownerField = body.ownerKind === 'brand' ? 'payload_brand_id' : body.ownerKind === 'trainer' ? 'payload_trainer_id' : null
       if (!ownerField || body.ownerId == null) return NextResponse.json({ ok: false }, { status: 400 })
       if (!supabaseConfigured()) return NextResponse.json({ ok: true, stored: false })
-      await sbInsert('analytics_events', { event_type: `${kind}_view`, payload_course_id: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
-      return NextResponse.json({ ok: true, stored: true })
+      const row = await sbInsert('analytics_events', { event_type: `${kind}_view`, payload_course_id: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
+      return NextResponse.json({ ok: true, stored: Boolean(row) })
     }
     const eventType = CLICK_TYPES.has(type) ? type : kind === 'course' ? 'course_view' : 'profile_view'
     if (!supabaseConfigured()) return NextResponse.json({ ok: true, stored: false })
 
-    await sbInsert('analytics_events', { event_type: eventType, [field]: id })
-    return NextResponse.json({ ok: true, stored: true })
+    const row = await sbInsert('analytics_events', { event_type: eventType, [field]: id })
+    return NextResponse.json({ ok: true, stored: Boolean(row) })
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 })
   }

@@ -98,10 +98,15 @@ export async function sbInsert<T>(table: string, row: Record<string, unknown>): 
       headers: { ...serverHeaders(), Prefer: 'return=representation' },
       body: JSON.stringify(row),
     })
-    if (!res.ok) return null
+    if (!res.ok) {
+      // A failed save used to be silent (callers still reported success), which hid a paused project for days.
+      console.error(`[supabase] insert ${table} ${res.status}: ${(await res.text().catch(() => '')).slice(0, 300)}`)
+      return null
+    }
     const data = (await res.json()) as T[]
     return data[0] ?? null
-  } catch {
+  } catch (err) {
+    console.error(`[supabase] insert ${table} failed`, err)
     return null
   }
 }
