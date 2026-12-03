@@ -72,6 +72,13 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      // Leads live in Supabase: a read-only overview for admins (round 5).
+      afterNavLinks: ['/components/admin/LeadsNavLink#LeadsNavLink'],
+      views: {
+        aanvragen: { Component: '/components/admin/LeadsView#LeadsView', path: '/aanvragen' },
+      },
+    },
   },
   collections: [Users, Media, Categories, Brands, Trainers, Courses, Vacancies, Workspaces, Reviews, Collaborations, Pages, Invoices, DiscountCodes, DiscountRedemptions],
   globals: [Navigation, Homepage, Footer, Branding, SeoSettings, Pricing, SubscriptionSettings],
