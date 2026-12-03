@@ -76,7 +76,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      // Leads live in Supabase: a read-only overview for admins (round 5).
+      // Admin → Aanvragen: read-only overview of all leads (round 5).
       afterNavLinks: ['/components/admin/LeadsNavLink#LeadsNavLink'],
       views: {
         aanvragen: { Component: '/components/admin/LeadsView#LeadsView', path: '/aanvragen' },

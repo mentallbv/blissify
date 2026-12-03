@@ -16,7 +16,7 @@ const ownerEmail = (p: Rel) => str(asObj(p?.owner)?.email, 200)
  * POST /api/leads - capture a course enquiry ("Vraag informatie aan").
  * The provider's address comes from the course on the server, never from the
  * request, so this cannot be used to mail arbitrary people.
- * Saves to Supabase, notifies the provider, and confirms to the cursist.
+ * Saves the lead, notifies the provider, and confirms to the cursist.
  */
 export async function POST(req: Request) {
   try {
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     const categorySlug = str(asObj(course.category)?.slug, 200)
     const courseLink = categorySlug && course.slug ? `${SITE_URL}/opleidingen/${categorySlug}/${course.slug}` : SITE_URL
 
-    // 1. Persist to Supabase (best-effort, graceful when not configured).
+    // 1. Persist the lead (best-effort).
     await insertLead({ name, email, message: message || null, target: String(course.id) })
 
     // 2. Notify the provider.
