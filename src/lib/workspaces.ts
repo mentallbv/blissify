@@ -1,3 +1,4 @@
+import { cityLabel, cityWhere } from '@/lib/cities'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { publicMediaUrl } from '@/lib/media'
@@ -69,7 +70,7 @@ function toCard(doc: Record<string, any>): WorkspaceCardData {
     href: `/werkruimtes/${doc.slug}`,
     title: doc.title,
     companyName: doc.companyName,
-    city: doc.city,
+    city: cityLabel(doc.city),
     workplaceTypes: doc.workplaceTypes || [],
     sectors: doc.sectors || [],
     price: rentLabel(doc),
@@ -86,7 +87,7 @@ export async function getWorkspaceCards(f: WorkspaceFilters = {}): Promise<Works
     const payload = await client()
     const and: Record<string, unknown>[] = [{ status: { equals: 'published' } }]
     if (f.land === 'be' || f.land === 'nl') and.push({ country: { equals: f.land } })
-    if (f.locatie) and.push({ city: { equals: f.locatie } })
+    if (f.locatie) and.push(cityWhere(f.locatie))
     if (f.sector?.length) and.push({ sectors: { in: f.sector } })
     if (f.werkplek?.length) and.push({ workplaceTypes: { in: f.werkplek } })
     // "Beide mogelijkheden" matches either choice.
@@ -121,8 +122,8 @@ export async function getWorkspaceFilterOptions(land?: string): Promise<{ groups
       const country = d.country === 'nl' ? 'nl' : 'be'
       inc('land', country)
       if (d.city) {
-        inc('locatie', d.city)
-        live[country].push(d.city)
+        inc('locatie', cityLabel(d.city))
+        live[country].push(cityLabel(d.city))
       }
       for (const s of d.sectors || []) inc('sector', s)
       for (const w of d.workplaceTypes || []) inc('werkplek', w)

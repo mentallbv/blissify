@@ -1,3 +1,4 @@
+import { cityLabel, cityWhere } from '@/lib/cities'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { publicMediaUrl } from '@/lib/media'
@@ -52,7 +53,7 @@ function toCard(doc: Record<string, any>): VacancyCardData {
     href: `/vacatures/${doc.slug}`,
     title: doc.title,
     companyName: doc.companyName,
-    city: doc.city,
+    city: cityLabel(doc.city),
     country: doc.country === 'nl' ? 'nl' : 'be',
     types: doc.types || [],
     sectors: doc.sectors || [],
@@ -72,7 +73,7 @@ export async function getVacancyCards(f: VacancyFilters = {}): Promise<VacancyCa
     const payload = await client()
     const and: Record<string, unknown>[] = [{ status: { equals: 'published' } }]
     if (f.land === 'be' || f.land === 'nl') and.push({ country: { equals: f.land } })
-    if (f.locatie) and.push({ city: { equals: f.locatie } })
+    if (f.locatie) and.push(cityWhere(f.locatie))
     const types = expand(f.type, VACANCY_TYPE_FILTER, 'types')
     if (types.length) and.push({ types: { in: types } })
     if (f.sector?.length) and.push({ sectors: { in: f.sector } })
@@ -103,8 +104,8 @@ export async function getVacancyFilterOptions(land?: string): Promise<{ groups: 
       const country = d.country === 'nl' ? 'nl' : 'be'
       inc('land', country)
       if (d.city) {
-        inc('locatie', d.city)
-        live[country].push(d.city)
+        inc('locatie', cityLabel(d.city))
+        live[country].push(cityLabel(d.city))
       }
       for (const g of VACANCY_TYPE_FILTER) if (g.types.some((t) => (d.types || []).includes(t))) inc('type', g.value)
       for (const s of d.sectors || []) inc('sector', s)

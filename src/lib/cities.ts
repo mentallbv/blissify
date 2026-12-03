@@ -107,3 +107,20 @@ export const PRIORITY_CITY_COMBOS: { category: string; city: string }[] = [
   { category: 'voetreflexologie', city: 'antwerpen' },
   { category: 'yoga', city: 'brussel' },
 ]
+
+/**
+ * One spelling per city for filters and cards: "hasselt " and "Hasselt" were
+ * listed as two cities (round 5). Trims and capitalises the first letter;
+ * names like "'s-Hertogenbosch" are left as they are.
+ */
+export function cityLabel(city: string | null | undefined): string {
+  const c = (city || '').trim().replace(/\s+/g, ' ')
+  return /^[a-zà-ÿ]/.test(c) ? c[0].toUpperCase() + c.slice(1) : c
+}
+
+/** Payload filter matching a city whatever its stored capitalisation. */
+export function cityWhere(city: string): Record<string, unknown> {
+  const c = cityLabel(city)
+  const variants = Array.from(new Set([c, c.toLowerCase(), c.toUpperCase(), city.trim()]))
+  return { or: variants.map((v) => ({ city: { equals: v } })) }
+}
