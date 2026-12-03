@@ -37,7 +37,8 @@ export default async function DashboardOverviewPage() {
     { show: workspaceLimit > 0 || workspaces.length > 0, title: 'Jouw werkruimtes', href: '/dashboard/werkruimtes', more: 'Beheer alle werkruimtes', empty: 'Je hebt nog geen werkruimtes.', add: '/dashboard/werkruimtes/nieuw', cta: 'Werkruimte toevoegen', list: <WorkspacesManager rows={workspaces.slice(0, 4)} />, count: workspaces.length },
   ].filter((x) => x.show)
   const courseIds = courses.map((c) => c.id)
-  const leads = await getLeadsForCourses(courseIds)
+  // Werkruimte requests are stored as "workspace:<id>"; count them too (round 5).
+  const leads = await getLeadsForCourses([...courseIds, ...workspaces.map((w) => `workspace:${w.id}`)])
   // Statistics (views, request counts, conversion) are a Premium+ perk: Lite sees none.
   const hasAnalytics = tierForUser(sub || {}).features.hasAnalytics
   const ownerRef = profile?.kind === 'brand' ? { brandId: profile.doc.id } : profile?.kind === 'trainer' ? { trainerId: profile.doc.id } : {}

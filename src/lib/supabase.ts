@@ -73,13 +73,18 @@ export async function sbSelect<T>(table: string, query: string): Promise<T[]> {
         headers: serverHeaders(),
         cache: 'no-store',
       })
-      if (!res.ok) return rows
+      if (!res.ok) {
+        // Failed reads used to vanish into an empty list, so dashboards showed 0 without any trace.
+        console.error(`[supabase] select ${table} ${res.status}: ${(await res.text().catch(() => '')).slice(0, 300)}`)
+        return rows
+      }
       const page = (await res.json()) as T[]
       rows.push(...page)
       if (own || page.length < PAGE) break
     }
     return rows
-  } catch {
+  } catch (err) {
+    console.error(`[supabase] select ${table} failed`, err)
     return rows
   }
 }
