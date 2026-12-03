@@ -3,7 +3,7 @@ import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { resolveOwner, ownerWhereFromOwner } from '@/lib/course-form'
-import { sbSelect, sbUpdate, type Lead } from '@/lib/supabase'
+import { getLeadById, setLeadRead } from '@/lib/store'
 
 /** PATCH /api/leads/[id] - mark a lead read. Only the owner of the lead's course may do so. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,16 +24,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       depth: 0,
       overrideAccess: true,
     })
-    const ids = new Set(courses.docs.map((c) => String(c.id)))
+    // Werkruimte requests ("workspace:<id>") belong to the owner too.
+    const workspaces = await payload.find({ collection: 'workspaces', where: ownerWhereFromOwner(owner) as never, limit: 200, depth: 0, overrideAccess: true })
+    const ids = new Set([...courses.docs.map((c) => String(c.id)), ...workspaces.docs.map((w) => `workspace:${w.id}`)])
 
-    const found = await sbSelect<Lead>('leads', `select=payload_course_id&id=eq.${id}`)
-    const lead = found[0]
+    const lead = await getLeadById(String(id))
     if (!lead || !ids.has(lead.payload_course_id)) {
       return NextResponse.json({ error: 'Geen toegang.' }, { status: 403 })
     }
 
     const body = await req.json().catch(() => ({}))
-    const ok = await sbUpdate('leads', `id=eq.${id}`, { read: body.read !== false })
+    const ok = await setLeadRead(String(id), body.read !== false)
     return NextResponse.json({ ok })
   } catch {
     return NextResponse.json({ error: 'Er ging iets mis.' }, { status: 500 })

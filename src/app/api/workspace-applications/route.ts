@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertLead } from '@/lib/store'
 import { sendEmail, emailHtml, SITE_URL } from '@/lib/email'
 import { mailchimpAddWorkspaceCandidate } from '@/lib/mailchimp'
 import { APPLICANT_STATUS, DAYS, labelOf } from '@/lib/workspace-options'
@@ -45,10 +45,8 @@ export async function POST(req: Request) {
       ['Instagram / portfolio', str(body.portfolio, 300)],
     ].filter(([, v]) => v) as [string, string][]
 
-    if (supabaseConfigured()) {
-      const composed = [message, ...details.map(([k, v]) => `${k}: ${v}`)].join('\n')
-      await sbInsert('leads', { name, email, message: composed, payload_course_id: `workspace:${ws.id}`, read: false })
-    }
+    const composed = [message, ...details.map(([k, v]) => `${k}: ${v}`)].join('\n')
+    await insertLead({ name, email, message: composed, target: `workspace:${ws.id}` })
 
     const link = `${SITE_URL}/werkruimtes/${ws.slug}`
     await sendEmail({

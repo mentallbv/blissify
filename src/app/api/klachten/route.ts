@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertLead } from '@/lib/store'
 import { sendEmail, emailHtml, ADMIN_EMAIL } from '@/lib/email'
 import { COMPLAINT_TOPICS } from '@/lib/complaint-topics'
 
@@ -23,10 +23,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Ga akkoord met de privacyverklaring om je klacht te versturen.' }, { status: 400 })
     }
 
-    if (supabaseConfigured()) {
-      const composed = `[Klacht: ${topic}]${page ? ` (${page})` : ''} ${message}`
-      await sbInsert('leads', { name, email, message: composed, payload_course_id: 'complaint', read: false })
-    }
+    await insertLead({ name, email, message: `[Klacht: ${topic}]${page ? ` (${page})` : ''} ${message}`, target: 'complaint' })
 
     const ok = await sendEmail({
       to: ADMIN_EMAIL,

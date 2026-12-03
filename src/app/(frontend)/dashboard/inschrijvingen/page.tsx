@@ -2,7 +2,7 @@ import React from 'react'
 import { PageTitle } from '@/components/dashboard/DashSidebar'
 import { getCurrentUser, getCurrentProfile } from '@/lib/session'
 import { getMyCourses } from '@/lib/dashboard-data'
-import { getRegistrationsForCourses, type Registration } from '@/lib/supabase'
+import { getRegistrationsForCourses, type Registration } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 

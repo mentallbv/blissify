@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertLead } from '@/lib/store'
 import { sendEmail, emailHtml, ADMIN_EMAIL } from '@/lib/email'
 import { CONTACT_SUBJECTS } from '@/lib/contact-subjects'
 
@@ -21,10 +21,7 @@ export async function POST(req: Request) {
     }
 
     // Persist as a general-inquiry lead (best-effort).
-    if (supabaseConfigured()) {
-      const composed = subject ? `[${subject}] ${message}` : message
-      await sbInsert('leads', { name, email, message: composed, payload_course_id: 'general-inquiry', read: false })
-    }
+    await insertLead({ name, email, message: subject ? `[${subject}] ${message}` : message, target: 'general-inquiry' })
 
     // Forward to the admin.
     await sendEmail({

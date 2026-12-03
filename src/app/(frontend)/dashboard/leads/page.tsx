@@ -3,7 +3,7 @@ import { PageTitle } from '@/components/dashboard/DashSidebar'
 import { LeadsList, type LeadRow } from '@/components/dashboard/LeadsList'
 import { getCurrentUser, getCurrentProfile } from '@/lib/session'
 import { getMyCourses, getMyWorkspaces } from '@/lib/dashboard-data'
-import { getLeadsForCourses } from '@/lib/supabase'
+import { getLeadsForCourses } from '@/lib/store'
 import { tierForUser } from '@/lib/tier-features'
 
 export const dynamic = 'force-dynamic'

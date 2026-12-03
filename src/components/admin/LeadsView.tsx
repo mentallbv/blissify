@@ -3,7 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
-import { sbSelect, supabaseConfigured, type Lead } from '@/lib/supabase'
+import { getAllLeads } from '@/lib/store'
 
 type Target = { kind: 'Opleiding' | 'Werkruimte'; title: string; owner: string; adminHref: string; siteHref: string | null }
 
@@ -14,7 +14,7 @@ const ownerName = (doc: Record<string, any>): string => {
 
 /**
  * Admin → Aanvragen: every contact request for opleidingen and werkruimtes.
- * Leads live in Supabase, not in Payload, so they had no admin overview.
+ * Leads are a hidden collection, so this page resolves what each request is for.
  * Read-only; providers still answer from their own dashboard.
  */
 export async function LeadsView({ initPageResult, params, searchParams }: AdminViewServerProps) {
@@ -22,7 +22,7 @@ export async function LeadsView({ initPageResult, params, searchParams }: AdminV
   if ((req.user as { role?: string } | null)?.role !== 'admin') redirect('/admin')
   const filter = typeof searchParams?.soort === 'string' ? searchParams.soort : ''
 
-  const leads = supabaseConfigured() ? await sbSelect<Lead>('leads', 'select=*&order=created_at.desc&limit=500') : []
+  const leads = await getAllLeads(500)
   const wsIds = new Set<number>()
   const courseIds = new Set<number>()
   for (const l of leads) {
@@ -78,9 +78,7 @@ export async function LeadsView({ initPageResult, params, searchParams }: AdminV
           {tab('opleiding', 'Opleidingen')}
           {tab('werkruimte', 'Werkruimtes')}
         </div>
-        {!supabaseConfigured() ? (
-          <p>Supabase is niet geconfigureerd in deze omgeving, dus er zijn geen aanvragen te tonen.</p>
-        ) : rows.length === 0 ? (
+        {rows.length === 0 ? (
           <p>Nog geen aanvragen.</p>
         ) : (
           <div style={{ overflowX: 'auto' }}>

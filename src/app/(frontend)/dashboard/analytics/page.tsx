@@ -5,7 +5,7 @@ import { MetricCard } from '@/components/ui'
 import { InfoTooltip } from '@/components/site/InfoTooltip'
 import { getCurrentUser, getCurrentProfile } from '@/lib/session'
 import { getMyCourses, getMyVacancies, getMyWorkspaces } from '@/lib/dashboard-data'
-import { getProfileViewEvents, getCourseViewEvents, getVacancyViewEvents, getWorkspaceViewEvents, getClickEvents, getLeadsForCourses, supabaseConfigured } from '@/lib/supabase'
+import { getProfileViewEvents, getCourseViewEvents, getVacancyViewEvents, getWorkspaceViewEvents, getClickEvents, getLeadsForCourses } from '@/lib/store'
 import { tierForUser } from '@/lib/tier-features'
 import { countConversions, conversionRate } from '@/lib/conversion'
 import { PERIODS, parsePeriod, inPeriod, periodLabels, periodSeries } from '@/lib/analytics-period'
@@ -119,7 +119,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
     .slice(0, 5)
 
   const nf = (n: number) => n.toLocaleString('nl-BE')
-  const hasData = supabaseConfigured() && allViews.length + allCourseViews.length > 0
+  const hasData = allViews.length + allCourseViews.length > 0
   const totalViews = views.length
   const conversions = countConversions(clicks, leads.length)
   const conversion = conversionRate(conversions, totalViews + courseViews.length)

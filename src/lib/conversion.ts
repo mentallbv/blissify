@@ -1,4 +1,4 @@
-import type { AnalyticsEvent } from '@/lib/supabase'
+import type { AnalyticsEvent } from '@/lib/store'
 
 /**
  * Meeting Nov 2026, item 5: a conversion is a click to the provider's (course) website,

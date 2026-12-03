@@ -7,7 +7,7 @@ import { getCurrentUser, getCurrentProfile, profileName } from '@/lib/session'
 import { getMyCourses, getMyCourseCounts, getMyVacancies, getMyWorkspaces } from '@/lib/dashboard-data'
 import { VacanciesManager } from '@/components/dashboard/VacanciesManager'
 import { WorkspacesManager } from '@/components/dashboard/WorkspacesManager'
-import { getLeadsForCourses, getProfileViewEvents, getCourseViewEvents, getClickEvents } from '@/lib/supabase'
+import { getLeadsForCourses, getProfileViewEvents, getCourseViewEvents, getClickEvents } from '@/lib/store'
 import { countConversions, conversionRate } from '@/lib/conversion'
 import { isEntitled } from '@/lib/entitlement'
 import { tierForUser } from '@/lib/tier-features'
@@ -39,6 +39,11 @@ export default async function DashboardOverviewPage() {
   const courseIds = courses.map((c) => c.id)
   // Werkruimte requests are stored as "workspace:<id>"; count them too (round 5).
   const leads = await getLeadsForCourses([...courseIds, ...workspaces.map((w) => `workspace:${w.id}`)])
+  // What each request is for, shown in "Recente aanvragen" (round 5: name and email alone said too little).
+  const leadTarget = new Map<string, string>([
+    ...courses.map((c) => [String(c.id), c.name] as [string, string]),
+    ...workspaces.map((w) => [`workspace:${w.id}`, `Werkruimte: ${w.title}`] as [string, string]),
+  ])
   // Statistics (views, request counts, conversion) are a Premium+ perk: Lite sees none.
   const hasAnalytics = tierForUser(sub || {}).features.hasAnalytics
   const ownerRef = profile?.kind === 'brand' ? { brandId: profile.doc.id } : profile?.kind === 'trainer' ? { trainerId: profile.doc.id } : {}
@@ -144,16 +149,23 @@ export default async function DashboardOverviewPage() {
       {leads.length ? (
         <div style={{ background: 'var(--surface-card)', border: '0.5px solid var(--border-hairline)', borderRadius: 'var(--radius-md)' }}>
           {leads.slice(0, 5).map((e, i) => (
-            <div
+            <a
               key={e.id}
-              style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px', borderBottom: i < Math.min(leads.length, 5) - 1 ? '0.5px solid var(--border-hairline)' : 'none' }}
+              href="/dashboard/leads"
+              style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px', color: 'inherit', textDecoration: 'none', borderBottom: i < Math.min(leads.length, 5) - 1 ? '0.5px solid var(--border-hairline)' : 'none' }}
             >
               <span style={{ width: 36, height: 36, borderRadius: 'var(--radius-md)', background: 'var(--surface-soft)', boxShadow: 'inset 0 0 0 1px rgba(90, 105, 124, 0.12)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 17, color: 'var(--palette-slate-ink)' }}>
                 {e.name[0]}
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 'var(--fw-ui-medium)', fontSize: 14, color: 'var(--text-strong)' }}>{e.name}</div>
-                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-body)' }}>{e.email}</div>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-body)' }}>
+                  {e.email}
+                  {leadTarget.get(e.payload_course_id) ? <> · voor <strong style={{ fontWeight: 'var(--fw-ui-medium)' }}>{leadTarget.get(e.payload_course_id)}</strong></> : null}
+                </div>
+                {e.message ? (
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-meta)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.message}</div>
+                ) : null}
               </div>
               <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-meta)' }}>{new Date(e.created_at).toLocaleDateString('nl-BE')}</span>
               {!e.read ? (
@@ -161,7 +173,8 @@ export default async function DashboardOverviewPage() {
               ) : (
                 <span style={{ width: 80 }} />
               )}
-            </div>
+              <i className="ti ti-chevron-right" aria-hidden="true" style={{ fontSize: 16, color: 'var(--text-meta)' }} />
+            </a>
           ))}
         </div>
       ) : (

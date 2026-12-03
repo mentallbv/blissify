@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertEvent } from '@/lib/store'
 
-const KIND_FIELD: Record<string, string> = {
-  course: 'payload_course_id',
-  trainer: 'payload_trainer_id',
-  brand: 'payload_brand_id',
-  vacancy: 'payload_course_id',
-  workspace: 'payload_course_id',
+// Which column the id goes in: the event's target, or the profile it counts towards.
+const KIND_FIELD: Record<string, 'target' | 'trainerId' | 'brandId'> = {
+  course: 'target',
+  trainer: 'trainerId',
+  brand: 'brandId',
+  vacancy: 'target',
+  workspace: 'target',
 }
 
 // Click event types (view is the default). event_type is a free-form column,
@@ -27,17 +28,14 @@ export async function POST(req: Request) {
     // Vacature views (phase 4): attributed to the owning profile, with the
     // vacancy id prefixed so per-publication stats can tell it from a course.
     if (kind === 'vacancy' || kind === 'workspace') {
-      const ownerField = body.ownerKind === 'brand' ? 'payload_brand_id' : body.ownerKind === 'trainer' ? 'payload_trainer_id' : null
+      const ownerField = body.ownerKind === 'brand' ? 'brandId' : body.ownerKind === 'trainer' ? 'trainerId' : null
       if (!ownerField || body.ownerId == null) return NextResponse.json({ ok: false }, { status: 400 })
-      if (!supabaseConfigured()) return NextResponse.json({ ok: true, stored: false })
-      const row = await sbInsert('analytics_events', { event_type: `${kind}_view`, payload_course_id: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
-      return NextResponse.json({ ok: true, stored: Boolean(row) })
+      const stored = await insertEvent({ eventType: `${kind}_view`, target: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
+      return NextResponse.json({ ok: true, stored })
     }
     const eventType = CLICK_TYPES.has(type) ? type : kind === 'course' ? 'course_view' : 'profile_view'
-    if (!supabaseConfigured()) return NextResponse.json({ ok: true, stored: false })
-
-    const row = await sbInsert('analytics_events', { event_type: eventType, [field]: id })
-    return NextResponse.json({ ok: true, stored: Boolean(row) })
+    const stored = await insertEvent({ eventType, [field]: id })
+    return NextResponse.json({ ok: true, stored })
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 })
   }

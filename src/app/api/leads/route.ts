@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertLead } from '@/lib/store'
 import { sendEmail, emailHtml, SITE_URL } from '@/lib/email'
 import { mailchimpAddStudent } from '@/lib/mailchimp'
 
@@ -52,9 +52,7 @@ export async function POST(req: Request) {
     const courseLink = categorySlug && course.slug ? `${SITE_URL}/opleidingen/${categorySlug}/${course.slug}` : SITE_URL
 
     // 1. Persist to Supabase (best-effort, graceful when not configured).
-    if (supabaseConfigured()) {
-      await sbInsert('leads', { name, email, message: message || null, payload_course_id: String(course.id), read: false })
-    }
+    await insertLead({ name, email, message: message || null, target: String(course.id) })
 
     // 2. Notify the provider.
     if (providerEmail) {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { sbInsert, supabaseConfigured } from '@/lib/supabase'
+import { insertRegistration } from '@/lib/store'
 import { sendEmail, emailHtml, SITE_URL } from '@/lib/email'
 import { mailchimpAddStudent } from '@/lib/mailchimp'
 
@@ -51,16 +51,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Voor deze opleiding is in-platform inschrijving niet beschikbaar.' }, { status: 400 })
     }
 
-    // Persist to Supabase (matches leads/analytics_events pattern).
-    if (supabaseConfigured()) {
-      await sbInsert('registrations', {
-        payload_course_id: courseId,
-        name,
-        email,
-        phone,
-        participant_count: participantCount,
-      })
-    }
+    await insertRegistration({ target: String(courseId), name, email, phone: phone || null, participantCount: participantCount ?? null })
 
     const courseTitle = course.title || 'de opleiding'
     const catSlug = typeof course.category === 'object' ? (course.category as { slug?: string })?.slug : undefined

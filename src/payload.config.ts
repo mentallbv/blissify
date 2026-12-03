@@ -21,6 +21,9 @@ import { Vacancies } from './collections/Vacancies'
 import { Workspaces } from './collections/Workspaces'
 import { Collaborations } from './collections/Collaborations'
 import { Reviews } from './collections/Reviews'
+import { Leads } from './collections/Leads'
+import { Registrations } from './collections/Registrations'
+import { AnalyticsEvents } from './collections/AnalyticsEvents'
 import { Navigation } from './globals/Navigation'
 import { Homepage } from './globals/Homepage'
 import { Footer } from './globals/Footer'
@@ -80,7 +83,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Categories, Brands, Trainers, Courses, Vacancies, Workspaces, Reviews, Collaborations, Pages, Invoices, DiscountCodes, DiscountRedemptions],
+  collections: [Users, Media, Categories, Brands, Trainers, Courses, Vacancies, Workspaces, Reviews, Collaborations, Pages, Invoices, DiscountCodes, DiscountRedemptions, Leads, Registrations, AnalyticsEvents],
   globals: [Navigation, Homepage, Footer, Branding, SeoSettings, Pricing, SubscriptionSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

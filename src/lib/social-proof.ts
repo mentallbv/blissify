@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { sbSelect, supabaseConfigured } from '@/lib/supabase'
+import { getContactEmailsForCourses } from '@/lib/store'
 
 /**
  * Social proof on opleider / merk pages (meeting Nov 2026, item 6).
@@ -11,7 +11,6 @@ import { sbSelect, supabaseConfigured } from '@/lib/supabase'
 export const SOCIAL_PROOF_MIN = 10
 
 async function count(kind: 'trainer' | 'brand', id: number): Promise<number> {
-  if (!supabaseConfigured()) return 0
   const payload = await getPayload({ config: await config })
   const res = await payload.find({
     collection: 'courses',
@@ -23,12 +22,8 @@ async function count(kind: 'trainer' | 'brand', id: number): Promise<number> {
   })
   const ids = res.docs.map((c) => String((c as { id: number | string }).id))
   if (!ids.length) return 0
-  const list = `in.(${ids.map((x) => encodeURIComponent(x)).join(',')})`
-  const [leads, regs] = await Promise.all([
-    sbSelect<{ email: string }>('leads', `select=email&payload_course_id=${list}`),
-    sbSelect<{ email: string }>('registrations', `select=email&payload_course_id=${list}`),
-  ])
-  return new Set([...leads, ...regs].map((r) => String(r.email || '').trim().toLowerCase()).filter(Boolean)).size
+  const emails = await getContactEmailsForCourses(ids)
+  return new Set(emails.map((e) => String(e || '').trim().toLowerCase()).filter(Boolean)).size
 }
 
 /** Cached for an hour: the number only needs to be roughly current. Returns null below the minimum. */
