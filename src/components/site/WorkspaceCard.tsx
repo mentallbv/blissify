@@ -16,7 +16,7 @@ export function WorkspaceCard({ w }: { w: WorkspaceCardData }) {
         <span className="bl-wscard-price">
           {amount}
           {rest.length ? ` / ${rest.join(' / ')}` : ''}
-          {w.price.startsWith('€') ? <small>excl. btw</small> : null}
+          {w.price.startsWith('€') ? <small>{w.vatNote || 'excl. btw'}</small> : null}
         </span>
       </div>
       <div className="bl-wscard-body">

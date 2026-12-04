@@ -18,6 +18,8 @@ export type WorkspaceCardData = {
   workplaceTypes: string[]
   sectors: string[]
   price: string
+  /** "excl. btw" / "incl. btw" / "btw-vrij" for a fixed rent amount. */
+  vatNote?: string
   availableNow: boolean
   image: string | null
   highlights: string[]
@@ -73,7 +75,8 @@ function toCard(doc: Record<string, any>): WorkspaceCardData {
     city: cityLabel(doc.city),
     workplaceTypes: doc.workplaceTypes || [],
     sectors: doc.sectors || [],
-    price: rentLabel(doc) + (doc.rentAmount != null && doc.rentFormula !== 'percentage' ? ` ${rentVatNote(doc.rentVat)}` : ''),
+    price: rentLabel(doc),
+    vatNote: rentVatNote(doc.rentVat),
     availableNow: doc.availableFrom === 'onmiddellijk' || (doc.availableFrom === 'datum' && doc.availableDate && new Date(doc.availableDate) <= new Date()),
     image: publicMediaUrl(doc.coverImage) || publicMediaUrl(doc.gallery?.[0]?.image),
     highlights: Object.entries(FACILITY_HIGHLIGHT).filter(([k]) => keys.has(k)).map(([, l]) => l).slice(0, 3),
