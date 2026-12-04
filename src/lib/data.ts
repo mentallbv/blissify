@@ -643,6 +643,13 @@ export async function getProviderBySlug(
       limit: 12,
     })
 
+    // Specialisaties = the main categories of this profile's published courses
+    // (client taxonomy); the old free `specializations` list is only a fallback.
+    const index = await getTrainerCategoryIndex()
+    const mainLabel = new Map(index.mainCategories.map((m) => [m.value, m.label]))
+    const mainSpecs = [...(index.trainerSlugs.get(t.id as number) || [])].map((s) => mainLabel.get(s)).filter((l): l is string => Boolean(l))
+    const specs = mainSpecs.length ? mainSpecs : (t.specializations || []).map((spec) => specLabel(spec))
+
     const ownerRel = (t as { owner?: unknown }).owner
     const ownerId = ownerRel && typeof ownerRel === 'object' ? (ownerRel as { id?: number | string }).id : ownerRel
     const owner = ownerId
@@ -660,7 +667,7 @@ export async function getProviderBySlug(
         name: t.displayName,
         initial: t.displayName[0],
         location: t.location?.city || 'België',
-        speciality: specLabel(t.specializations?.[0]),
+        speciality: specs[0] || 'Wellnessopleiding',
         courseCount: courses.totalDocs,
         logo: mediaUrl(t.photo),
         cover: mediaUrl((t as { coverImage?: number | Media | null }).coverImage),
@@ -669,7 +676,7 @@ export async function getProviderBySlug(
         accentColor: ownerFeatures.hasProfileBranding ? accentColor : null,
         hasPremiumBadge: ownerFeatures.hasPremiumBadge,
         bio: t.bio,
-        specializations: (t.specializations || []).map((spec) => specLabel(spec)),
+        specializations: specs,
         province: t.location?.province || '',
         online: Boolean(t.location?.online),
         website: t.website || '',
@@ -1359,7 +1366,7 @@ export async function getTrainerFilterOptions(land?: string): Promise<{ groups: 
   } catch {
     return {
       groups: [
-        { key: 'specialisatie', name: 'Specialisatie', ui: 'mega', multi: true, options: Object.entries(SPEC_LABELS).map(([value, label]) => ({ value, label })) },
+        { key: 'specialisatie', name: 'Specialisatie', ui: 'mega', multi: true, options: [] },
         { key: 'locatie', name: 'Locatie', ui: 'dropdown', multi: false, options: mergeLocations().map((c) => ({ value: c, label: c })) },
       ],
       facets: {},

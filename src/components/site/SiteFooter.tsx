@@ -1,6 +1,7 @@
 import React from 'react'
 import { Logo } from '@/components/ui/Logo'
 import { NewsletterForm } from './NewsletterForm'
+import { CookieSettingsLink } from './CookieConsent'
 
 // Footer from the copy (10/2026), same order as the menu. `ready: false`
 // links stay hidden until their page exists, so nothing points at a 404.
@@ -143,6 +144,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Blissify · België &amp; Nederland</span>
           <a href="/privacybeleid" className="bl-footer-link" style={smallLink}>Privacybeleid</a>
           <a href="/cookiebeleid" className="bl-footer-link" style={smallLink}>Cookiebeleid</a>
+          <CookieSettingsLink className="bl-footer-link" style={smallLink} />
         </div>
       </div>
     </footer>

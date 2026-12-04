@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Logo } from '@/components/ui/Logo'
-import { Input, Select, Button, Tag } from '@/components/ui'
+import { Input, Select, Button } from '@/components/ui'
 import { PricingCard, type PricingCardTier } from '@/components/site/PricingCard'
 import { FormErrorCard } from '@/components/site/FormErrorCard'
 import { DiscountCodeField, PaymentMethodPicker, PriceSummary, usePaymentMethods, type DiscountPreview, type PriceQuote } from '@/components/dashboard/PaymentMethodPicker'
@@ -14,16 +14,7 @@ const STEPS = [
   { n: 3, label: 'Abonnement' },
 ]
 
-const CATEGORIES = ['Massage', 'Nagelstyliste', 'Schoonheid', 'Yoga', 'Voeding', 'Reflexologie']
 const LOCATIONS = ['Antwerpen', 'Gent', 'Brussel', 'Limburg', 'West-Vlaanderen', 'Online']
-const SPECS: { value: string; label: string }[] = [
-  { value: 'massage', label: 'Massage' },
-  { value: 'nagelstyliste', label: 'Nagelstyliste' },
-  { value: 'schoonheid', label: 'Schoonheid' },
-  { value: 'yoga', label: 'Yoga' },
-  { value: 'voeding', label: 'Voeding' },
-  { value: 'reiki', label: 'Reiki' },
-]
 
 export type OnboardingTier = PricingCardTier & { key: string }
 
@@ -77,7 +68,6 @@ export function OnboardingFlow({
   const [about, setAbout] = React.useState('')
   const [billing, setBilling] = React.useState(initialBilling)
   const setB = (k: keyof BillingValues) => (e: React.ChangeEvent<HTMLInputElement>) => setBilling((b) => ({ ...b, [k]: e.target.value }))
-  const [specs, setSpecs] = React.useState<string[]>(['massage'])
   const [error, setError] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(false)
   const lastTier = React.useRef<OnboardingTier['key'] | null>(null)
@@ -102,7 +92,6 @@ export function OnboardingFlow({
   // Always confirm before paying: the user sees the total incl. btw first.
   const choosing = Boolean(chosenTier) && methods !== null && !codeRejected.current
   const needsMethod = choosing && methods !== null && methods.length > 1
-  const toggleSpec = (s: string) => setSpecs((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]))
 
   async function saveAndContinue() {
     setError(null)
@@ -116,7 +105,6 @@ export function OnboardingFlow({
           name,
           city,
           about,
-          ...(role === 'brand' ? { tags: specs } : { specializations: specs }),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -247,20 +235,12 @@ export function OnboardingFlow({
 
               <div style={{ background: 'var(--surface-card)', border: '0.5px solid var(--border-hairline)', borderRadius: 'var(--radius-md)', padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <Input label="Naam organisatie" placeholder="bijv. Academia Van der Berg" value={name} onChange={(e) => setName(e.target.value)} />
-                <div className="bl-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                  <Select label="Hoofdcategorie" placeholder="Kies een categorie" options={CATEGORIES} />
-                  <Select label="Locatie" placeholder="Kies een stad" options={LOCATIONS} value={city} onChange={(e) => setCity(e.target.value)} />
-                </div>
-                <div>
-                  <span style={fieldLabelStyle}>{role === 'brand' ? 'Categorieën en trefwoorden' : 'Specialisaties'}</span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {SPECS.map((s) => (
-                      <Tag key={s.value} as="button" active={specs.includes(s.value)} onClick={() => toggleSpec(s.value)}>
-                        {s.label}
-                      </Tag>
-                    ))}
-                  </div>
-                </div>
+                <Select label="Locatie" placeholder="Kies een stad" options={LOCATIONS} value={city} onChange={(e) => setCity(e.target.value)} />
+                <p style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.6, color: 'var(--text-body)' }}>
+                  {role === 'brand'
+                    ? 'Je productcategorieën kies je later in je dashboard onder Profiel.'
+                    : 'Je specialisaties volgen automatisch uit de categorieën van je opleidingen.'}
+                </p>
                 <div style={{ display: 'grid', gap: 16, paddingTop: 4 }}>
                   <span style={{ ...fieldLabelStyle, marginBottom: 0 }}>Facturatieadres</span>
                   <Input label="Bedrijfsnaam op de factuur" placeholder={name || 'Zelfde als de naam van je organisatie'} value={billing.billingCompanyName} onChange={setB('billingCompanyName')} />

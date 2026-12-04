@@ -119,6 +119,8 @@ export const Trainers: CollectionConfig = {
       name: 'specializations',
       type: 'select',
       hasMany: true,
+      // Retired: specialisaties now come from the course categories (client taxonomy).
+      admin: { hidden: true },
       options: [
         { label: 'Massage', value: 'massage' },
         { label: 'Nagelstyliste', value: 'nagelstyliste' },
