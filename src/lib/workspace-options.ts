@@ -48,6 +48,16 @@ export const RENT_FORMULAS: Opt[] = [
   { value: 'in-overleg', label: 'In overleg' },
 ]
 
+/** Feedback round 4 (4.3): whether the rent amount includes btw. Each landlord picks. */
+export const RENT_VAT: Opt[] = [
+  { value: 'excl-btw', label: 'Exclusief btw' },
+  { value: 'incl-btw', label: 'Inclusief btw' },
+  { value: 'btw-vrij', label: 'Vrijgesteld van btw' },
+]
+const RENT_VAT_SUFFIX: Record<string, string> = { 'excl-btw': 'excl. btw', 'incl-btw': 'incl. btw', 'btw-vrij': 'btw-vrij' }
+/** Short btw note for a rent amount ("excl. btw" when not set, as before). */
+export const rentVatNote = (v?: string | null) => RENT_VAT_SUFFIX[v || ''] || 'excl. btw'
+
 export const RENT_UNITS: Opt[] = [
   { value: 'uur', label: 'Uur' },
   { value: 'dagdeel', label: 'Dagdeel' },

@@ -983,6 +983,7 @@ export interface Workspace {
   rentFormula?: ('vast' | 'percentage' | 'vast-percentage' | 'in-overleg') | null;
   rentAmount?: number | null;
   rentUnit?: ('uur' | 'dagdeel' | 'dag' | 'week' | 'maand') | null;
+  rentVat?: ('excl-btw' | 'incl-btw' | 'btw-vrij') | null;
   rentPercentage?: number | null;
   deposit?: ('geen' | 'bedrag' | 'in-overleg') | null;
   depositAmount?: number | null;
@@ -2116,6 +2117,7 @@ export interface WorkspacesSelect<T extends boolean = true> {
   rentFormula?: T;
   rentAmount?: T;
   rentUnit?: T;
+  rentVat?: T;
   rentPercentage?: T;
   deposit?: T;
   depositAmount?: T;

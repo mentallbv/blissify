@@ -14,6 +14,7 @@ import {
   FACILITY_UNITS,
   RENT_FORMULAS,
   RENT_UNITS,
+  RENT_VAT,
   SALON_TYPES,
   USAGE_OPTIONS,
   WORKPLACE_TYPES,
@@ -26,7 +27,7 @@ import {
 const EMPTY: WorkspaceFormValues = {
   title: '', status: 'draft', companyName: '', country: 'be', city: '', address: '', website: '',
   salonTypes: [], salonTypeOther: '', workplaceTypes: [], workplaceTypeOther: '', usage: '', access: '',
-  rentFormula: 'in-overleg', rentAmount: '', rentUnit: '', rentPercentage: '', deposit: '', depositAmount: '',
+  rentFormula: 'in-overleg', rentAmount: '', rentUnit: '', rentVat: 'excl-btw', rentPercentage: '', deposit: '', depositAmount: '',
   features: [], facilities: [], facilitiesNote: '', activities: [], activityOther: '',
   availableFrom: 'onmiddellijk', availableDate: '', schedule: [], otherTimesNegotiable: false,
   coverImage: null, gallery: [], description: '', contactName: '', contactEmail: '', contactPhone: '',
@@ -165,6 +166,7 @@ export function WorkspaceForm({ workspaceId, initial, defaults }: { workspaceId?
           <div className="bl-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <Input label="Huurprijs (€, optioneel)" type="number" value={v.rentAmount} onChange={(e) => set('rentAmount', e.target.value)} />
             <Select label="Prijs per" value={v.rentUnit} onChange={(e) => set('rentUnit', e.target.value)} options={[{ value: '', label: 'Kies' }, ...RENT_UNITS]} />
+            <Select label="Huurprijs is" value={v.rentVat} onChange={(e) => set('rentVat', e.target.value)} options={RENT_VAT} />
           </div>
         ) : null}
         {pct ? <Input label="Percentage van de omzet (optioneel)" type="number" value={v.rentPercentage} onChange={(e) => set('rentPercentage', e.target.value)} /> : null}

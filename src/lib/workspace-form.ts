@@ -10,6 +10,7 @@ import {
   PRICED_FACILITY_KEYS,
   RENT_FORMULAS,
   RENT_UNITS,
+  RENT_VAT,
   SALON_TYPES,
   USAGE_OPTIONS,
   WORKPLACE_TYPES,
@@ -39,6 +40,7 @@ export type WorkspaceFormValues = {
   rentFormula: string
   rentAmount: string
   rentUnit: string
+  rentVat: string
   rentPercentage: string
   deposit: string
   depositAmount: string
@@ -116,6 +118,7 @@ export function buildWorkspaceData(body: Record<string, unknown>): Record<string
     rentFormula,
     rentAmount: rentFormula === 'vast' || rentFormula === 'vast-percentage' ? num(body.rentAmount) : null,
     rentUnit: rentFormula === 'vast' || rentFormula === 'vast-percentage' ? one(body.rentUnit, RENT_UNITS) : null,
+    rentVat: rentFormula === 'vast' || rentFormula === 'vast-percentage' ? one(body.rentVat, RENT_VAT) || 'excl-btw' : 'excl-btw',
     rentPercentage: rentFormula === 'percentage' || rentFormula === 'vast-percentage' ? num(body.rentPercentage) : null,
     deposit,
     depositAmount: deposit === 'bedrag' ? num(body.depositAmount) : null,
@@ -173,7 +176,7 @@ export function workspaceToForm(doc: Record<string, any>): WorkspaceFormValues {
     companyName: s(doc.companyName), country: doc.country === 'nl' ? 'nl' : 'be', city: s(doc.city), address: s(doc.address), website: s(doc.website),
     salonTypes: arr(doc.salonTypes), salonTypeOther: s(doc.salonTypeOther), workplaceTypes: arr(doc.workplaceTypes), workplaceTypeOther: s(doc.workplaceTypeOther),
     usage: s(doc.usage), access: s(doc.access),
-    rentFormula: s(doc.rentFormula) || 'in-overleg', rentAmount: s(doc.rentAmount), rentUnit: s(doc.rentUnit), rentPercentage: s(doc.rentPercentage),
+    rentFormula: s(doc.rentFormula) || 'in-overleg', rentAmount: s(doc.rentAmount), rentUnit: s(doc.rentUnit), rentVat: s(doc.rentVat) || 'excl-btw', rentPercentage: s(doc.rentPercentage),
     deposit: s(doc.deposit), depositAmount: s(doc.depositAmount),
     features: arr(doc.features),
     facilities: (doc.facilities || []).map((f: Record<string, unknown>) => ({ key: s(f.key), name: s(f.name), mode: f.mode === 'meerprijs' ? 'meerprijs' : 'inbegrepen', price: s(f.price), unit: s(f.unit) })),

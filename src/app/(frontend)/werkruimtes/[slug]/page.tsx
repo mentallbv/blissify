@@ -12,7 +12,7 @@ import { publicMediaUrl } from '@/lib/media'
 import { cssUrl } from '@/lib/css-url'
 import { getWorkspaceBySlug, rentLabel, usageLabel, workplaceLabels } from '@/lib/workspaces'
 import { workspaceLanding } from '@/lib/workspace-landings'
-import { ACCESS_OPTIONS, ALL_FACILITIES, AVAILABLE_FROM, DAYS, DEPOSIT_OPTIONS, FACILITY_UNITS, SALON_TYPES, WORKSPACE_ACTIVITIES, labelOf } from '@/lib/workspace-options'
+import { ACCESS_OPTIONS, ALL_FACILITIES, AVAILABLE_FROM, DAYS, DEPOSIT_OPTIONS, FACILITY_UNITS, SALON_TYPES, WORKSPACE_ACTIVITIES, labelOf, rentVatNote } from '@/lib/workspace-options'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,7 +53,7 @@ export default async function WorkspacePage({ params }: Params) {
   const salonTypes = [...(w.salonTypes || []).filter((s: string) => s !== 'overig').map((s: string) => labelOf(SALON_TYPES, s)), w.salonTypeOther].filter(Boolean)
   const price = rentLabel(w)
   const facts: [string, string, string | null | undefined][] = [
-    ['ti-coin-euro', 'Huurprijs', `${price}${w.rentAmount != null ? ' excl. btw' : ''}`],
+    ['ti-coin-euro', 'Huurprijs', `${price}${w.rentAmount != null ? ` ${rentVatNote(w.rentVat)}` : ''}`],
     ['ti-users', 'Gebruik', usageLabel(w.usage)],
     ['ti-key', 'Toegang', labelOf(ACCESS_OPTIONS, w.access)],
     ['ti-calendar-event', 'Beschikbaar', from],
@@ -158,7 +158,7 @@ export default async function WorkspacePage({ params }: Params) {
               </div>
               <div>
                 <div className="bl-contactbox-price">{price}</div>
-                {w.rentAmount != null ? <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-strong)', marginTop: 6 }}>excl. btw</div> : null}
+                {w.rentAmount != null ? <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--text-strong)', marginTop: 6 }}>{rentVatNote(w.rentVat)}</div> : null}
               </div>
               <WorkspaceApply workspaceId={w.id} title={w.title} />
               <p className="bl-contactbox-note"><i className="ti ti-lock" aria-hidden="true" />Je gegevens gaan alleen naar de verhuurder. Het adres en telefoonnummer van het salon blijven verborgen.</p>

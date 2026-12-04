@@ -4,7 +4,7 @@ import config from '@/payload.config'
 import { publicMediaUrl } from '@/lib/media'
 import { tierForUser } from '@/lib/tier-features'
 import type { MerkenFacets, MerkenGroup } from '@/lib/merken-filters'
-import { DAYPARTS, DAYS, RENT_UNITS, USAGE_OPTIONS, WORKPLACE_TYPES, WORKSPACE_SECTORS, labelOf } from '@/lib/workspace-options'
+import { DAYPARTS, DAYS, RENT_UNITS, USAGE_OPTIONS, rentVatNote, WORKPLACE_TYPES, WORKSPACE_SECTORS, labelOf } from '@/lib/workspace-options'
 
 /** Public side of Werkruimtes: cards, filters and the detail page. */
 
@@ -73,7 +73,7 @@ function toCard(doc: Record<string, any>): WorkspaceCardData {
     city: cityLabel(doc.city),
     workplaceTypes: doc.workplaceTypes || [],
     sectors: doc.sectors || [],
-    price: rentLabel(doc),
+    price: rentLabel(doc) + (doc.rentAmount != null && doc.rentFormula !== 'percentage' ? ` ${rentVatNote(doc.rentVat)}` : ''),
     availableNow: doc.availableFrom === 'onmiddellijk' || (doc.availableFrom === 'datum' && doc.availableDate && new Date(doc.availableDate) <= new Date()),
     image: publicMediaUrl(doc.coverImage) || publicMediaUrl(doc.gallery?.[0]?.image),
     highlights: Object.entries(FACILITY_HIGHLIGHT).filter(([k]) => keys.has(k)).map(([, l]) => l).slice(0, 3),
