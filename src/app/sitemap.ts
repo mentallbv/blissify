@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const w of workspaces.docs as Doc[]) if (w.slug) add(`/werkruimtes/${w.slug}`, w)
     for (const t of trainers.docs as Doc[]) if (t.slug) add(`/salons-professionals/${t.slug}`, t)
     for (const b of brands.docs as Doc[]) if (b.slug) add(`/merken-leveranciers/${b.slug}`, b)
-    for (const p of pages.docs as Doc[]) if (p.slug && p.slug !== 'home') add(`/${p.slug}`, p, 0.5)
+    for (const p of pages.docs as Doc[]) if (p.slug && p.slug !== 'home' && !STATIC.includes(`/${p.slug}`)) add(`/${p.slug}`, p, 0.5)
   } catch (err) {
     console.error('[sitemap] failed to load dynamic entries', err)
   }
