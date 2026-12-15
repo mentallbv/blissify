@@ -1148,7 +1148,8 @@ export interface Workspace {
  */
 export interface Review {
   id: number;
-  course: number | Course;
+  course?: (number | null) | Course;
+  brand?: (number | null) | Brand;
   reviewerName: string;
   reviewerEmail: string;
   emailFingerprint: string;
@@ -2178,6 +2179,7 @@ export interface WorkspacesSelect<T extends boolean = true> {
  */
 export interface ReviewsSelect<T extends boolean = true> {
   course?: T;
+  brand?: T;
   reviewerName?: T;
   reviewerEmail?: T;
   emailFingerprint?: T;

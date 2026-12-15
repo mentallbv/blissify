@@ -7,7 +7,7 @@ export const Reviews: CollectionConfig = {
   slug: 'reviews',
   admin: {
     useAsTitle: 'reviewerName',
-    defaultColumns: ['reviewerName', 'course', 'rating', 'status', 'createdAt'],
+    defaultColumns: ['reviewerName', 'course', 'brand', 'rating', 'status', 'createdAt'],
     group: 'Inhoud',
     description: 'Beoordelingen met bevestigd e-mailadres. Alleen goedgekeurde reviews verschijnen op de website.',
   },
@@ -18,7 +18,17 @@ export const Reviews: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    { name: 'course', type: 'relationship', relationTo: 'courses', required: true, index: true },
+    // A review is about one opleiding, or (Lonne 14/12 #2) about a merk and its producten.
+    {
+      name: 'course',
+      type: 'relationship',
+      relationTo: 'courses',
+      index: true,
+      label: 'Opleiding',
+      validate: (value: unknown, { siblingData }: { siblingData?: { brand?: unknown } }) =>
+        value || siblingData?.brand ? true : 'Kies een opleiding of een merk.',
+    },
+    { name: 'brand', type: 'relationship', relationTo: 'brands', index: true, label: 'Merk (review van merk en producten)' },
     { name: 'reviewerName', type: 'text', required: true, label: 'Naam' },
     {
       name: 'reviewerEmail',

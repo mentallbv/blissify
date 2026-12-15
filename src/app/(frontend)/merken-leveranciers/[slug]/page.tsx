@@ -7,9 +7,10 @@ import { notFound } from 'next/navigation'
 import { SiteChrome } from '@/components/site/SiteChrome'
 import { ButtonLink, TypeBadge } from '@/components/ui'
 import { BrandTabs } from '@/components/site/BrandTabs'
-import { getBrandBySlug } from '@/lib/data'
+import { getBrandBySlug, getApprovedBrandReviews } from '@/lib/data'
 import { TrackPageView } from '@/components/site/TrackPageView'
 import { TrackedLink } from '@/components/site/TrackedLink'
+import { BrandReviews } from '@/components/site/BrandReviews'
 import { VacancyCard } from '@/components/site/VacancyCard'
 import { getVacanciesForProfile } from '@/lib/vacancies'
 import { WorkspaceCard } from '@/components/site/WorkspaceCard'
@@ -38,6 +39,7 @@ export default async function MerkPage({ params }: Params) {
   const socialProof = brand.id != null ? await getSocialProof('brand', Number(brand.id)) : null
   const vacancies = brand.id != null ? await getVacanciesForProfile('brand', Number(brand.id)) : []
   const workspaces = brand.id != null ? await getWorkspacesForProfile('brand', Number(brand.id)) : []
+  const reviews = brand.id != null ? await getApprovedBrandReviews(brand.id) : []
   const partnerType = ({
     productmerken: 'Productmerk',
     apparatuurmerken: 'Apparatuurmerk',
@@ -164,6 +166,8 @@ export default async function MerkPage({ params }: Params) {
             </div>
           </section>
         ) : null}
+
+        {brand.id != null ? <BrandReviews brandId={String(brand.id)} brandName={brand.name} reviews={reviews} /> : null}
       </section>
       {vacancies.length ? (
         <section className="bl-container" style={{ paddingTop: 0, paddingBottom: 96 }}>

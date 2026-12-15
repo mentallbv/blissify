@@ -1206,12 +1206,16 @@ export type PublicReview = {
   createdAt: string
 }
 
-export async function getApprovedCourseReviews(courseId: string | number): Promise<PublicReview[]> {
+export const getApprovedCourseReviews = (courseId: string | number) => approvedReviews({ course: { equals: courseId } })
+/** Lonne 14/12 #2: reviews of a merk and its producten. */
+export const getApprovedBrandReviews = (brandId: string | number) => approvedReviews({ brand: { equals: brandId } })
+
+async function approvedReviews(subject: Record<string, unknown>): Promise<PublicReview[]> {
   try {
     const payload = await client()
     const result = await payload.find({
       collection: 'reviews' as never,
-      where: { and: [{ course: { equals: courseId } }, { status: { equals: 'approved' } }] } as never,
+      where: { and: [subject, { status: { equals: 'approved' } }] } as never,
       sort: '-createdAt',
       limit: 50,
       depth: 0,

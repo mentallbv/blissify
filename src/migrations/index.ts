@@ -36,6 +36,7 @@ import * as migration_20261117_homepage_products from './20261117_homepage_produ
 import * as migration_20261117_branding_course_banner from './20261117_branding_course_banner';
 import * as migration_20261123_discount_codes from './20261123_discount_codes';
 import * as migration_20261204_workspace_rent_vat from './20261204_workspace_rent_vat';
+import * as migration_20261215_brand_reviews from './20261215_brand_reviews';
 import * as migration_20261203_leads_registrations_events from './20261203_leads_registrations_events';
 import * as migration_20261014_type_drives_lesvorm from './20261014_type_drives_lesvorm';
 import * as migration_20261014_trainer_cover_image from './20261014_trainer_cover_image';
@@ -305,5 +306,10 @@ export const migrations = [
     up: migration_20261204_workspace_rent_vat.up,
     down: migration_20261204_workspace_rent_vat.down,
     name: '20261204_workspace_rent_vat',
+  },
+  {
+    up: migration_20261215_brand_reviews.up,
+    down: migration_20261215_brand_reviews.down,
+    name: '20261215_brand_reviews',
   },
 ];

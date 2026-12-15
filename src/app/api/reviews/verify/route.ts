@@ -34,7 +34,10 @@ export async function GET(req: Request) {
       data: { status: 'pending', verifiedAt: new Date().toISOString(), verificationTokenHash: null } as never,
       overrideAccess: true,
     })
-    const courseTitle = typeof review.course === 'object' ? review.course.title : `opleiding ${review.course}`
+    const brand = (review as { brand?: unknown }).brand as { name?: string } | number | null | undefined
+    const courseTitle = review.course
+      ? typeof review.course === 'object' ? review.course.title : `opleiding ${review.course}`
+      : brand && typeof brand === 'object' ? `merk ${brand.name}` : `merk ${brand ?? ''}`
     await sendEmail({
       to: ADMIN_EMAIL,
       subject: `Nieuwe review met bevestigd e-mailadres voor ${courseTitle}`,

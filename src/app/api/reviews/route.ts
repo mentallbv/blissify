@@ -11,12 +11,14 @@ export async function POST(req: Request) {
   try {
     const body = await req.json()
     const courseId = String(body.courseId || '')
+    // Lonne 14/12 #2: a review of a merk and its producten.
+    const brandId = courseId ? '' : String(body.brandId || '')
     const reviewerName = String(body.name || '').trim().slice(0, 100)
     const reviewerEmail = String(body.email || '').trim().toLowerCase()
     const reviewBody = String(body.review || '').trim()
     const rating = Number(body.rating)
 
-    if (!courseId || reviewerName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reviewerEmail)) {
+    if ((!courseId && !brandId) || reviewerName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reviewerEmail)) {
       return NextResponse.json({ error: 'Vul je naam en een geldig e-mailadres in.' }, { status: 400 })
     }
     if (!Number.isInteger(rating) || rating < 1 || rating > 5 || reviewBody.length < 20 || reviewBody.length > 2000) {
@@ -24,21 +26,30 @@ export async function POST(req: Request) {
     }
 
     const payload = await getPayload({ config: await config })
-    const course = await payload.findByID({ collection: 'courses', id: courseId, depth: 0, overrideAccess: true }).catch(() => null)
-    if (!course || course.status !== 'published') return NextResponse.json({ error: 'Opleiding niet gevonden.' }, { status: 404 })
+    let subjectTitle = ''
+    if (courseId) {
+      const course = await payload.findByID({ collection: 'courses', id: courseId, depth: 0, overrideAccess: true }).catch(() => null)
+      if (!course || course.status !== 'published') return NextResponse.json({ error: 'Opleiding niet gevonden.' }, { status: 404 })
+      subjectTitle = course.title
+    } else {
+      const brand = await payload.findByID({ collection: 'brands', id: brandId, depth: 0, overrideAccess: true }).catch(() => null)
+      if (!brand) return NextResponse.json({ error: 'Merk niet gevonden.' }, { status: 404 })
+      subjectTitle = String(brand.name || '')
+    }
+    const subject = courseId ? { course: { equals: courseId } } : { brand: { equals: brandId } }
 
     const emailFingerprint = fingerprint(reviewerEmail)
-    const submissionKey = createHash('sha256').update(`${courseId}:${emailFingerprint}`).digest('hex')
+    const submissionKey = createHash('sha256').update(courseId ? `${courseId}:${emailFingerprint}` : `brand:${brandId}:${emailFingerprint}`).digest('hex')
     const existing = await payload.find({
       collection: 'reviews',
-      where: { and: [{ course: { equals: courseId } }, { emailFingerprint: { equals: emailFingerprint } }] } as never,
+      where: { and: [subject, { emailFingerprint: { equals: emailFingerprint } }] } as never,
       limit: 1,
       depth: 0,
       overrideAccess: true,
     })
     const previous = existing.docs[0] as { id: number | string; status?: string; verificationSentAt?: string } | undefined
     if (previous && previous.status !== 'awaiting_verification') {
-      return NextResponse.json({ error: 'Dit e-mailadres heeft deze opleiding al beoordeeld.' }, { status: 409 })
+      return NextResponse.json({ error: courseId ? 'Dit e-mailadres heeft deze opleiding al beoordeeld.' : 'Dit e-mailadres heeft dit merk al beoordeeld.' }, { status: 409 })
     }
     if (previous?.verificationSentAt && Date.now() - new Date(previous.verificationSentAt).getTime() < 5 * 60 * 1000) {
       return NextResponse.json({ ok: true })
@@ -47,7 +58,7 @@ export async function POST(req: Request) {
     const token = randomBytes(32).toString('hex')
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     const reviewData = {
-      course: Number.isNaN(Number(courseId)) ? courseId : Number(courseId),
+      ...(courseId ? { course: Number.isNaN(Number(courseId)) ? courseId : Number(courseId) } : { brand: Number(brandId) }),
       reviewerName,
       reviewerEmail,
       emailFingerprint,
@@ -66,10 +77,10 @@ export async function POST(req: Request) {
     const verifyUrl = `${SITE_URL}/api/reviews/verify?id=${encodeURIComponent(String(review.id))}&token=${encodeURIComponent(token)}`
     const sent = await sendEmail({
       to: reviewerEmail,
-      subject: `Bevestig je review van ${course.title}`,
+      subject: `Bevestig je review van ${subjectTitle}`,
       html: emailHtml([
         `Hallo ${reviewerName},`,
-        `Bevestig dat jij de review voor “${course.title}” hebt geschreven via deze link:`,
+        `Bevestig dat jij de review voor “${subjectTitle}” hebt geschreven via deze link:`,
         verifyUrl,
         'De link blijft 24 uur geldig. Daarna kun je opnieuw een verificatiemail aanvragen.',
         'Na verificatie controleert Blissify de review voordat deze openbaar verschijnt.',

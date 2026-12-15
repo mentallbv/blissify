@@ -3,7 +3,7 @@
 import React from 'react'
 import { Button, FieldLabel, Input } from '@/components/ui'
 
-export function ReviewForm({ courseId }: { courseId: string }) {
+export function ReviewForm({ courseId, brandId }: { courseId?: string; brandId?: string }) {
   const [rating, setRating] = React.useState(0)
   const [name, setName] = React.useState('')
   const [email, setEmail] = React.useState('')
@@ -19,7 +19,7 @@ export function ReviewForm({ courseId }: { courseId: string }) {
       const response = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseId, rating, name, email, review }),
+        body: JSON.stringify({ courseId, brandId, rating, name, email, review }),
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data?.error || 'De review kon niet worden verstuurd.')
@@ -65,7 +65,7 @@ export function ReviewForm({ courseId }: { courseId: string }) {
           minLength={20}
           maxLength={2000}
           required
-          placeholder="Vertel wat je van de opleiding vond…"
+          placeholder={brandId ? "Vertel wat je van het merk en de producten vond…" : "Vertel wat je van de opleiding vond…"}
           style={{ width: '100%', minHeight: 120, border: '0.5px solid var(--neutral-200)', borderRadius: 'var(--radius-sm)', background: 'var(--surface-card)', padding: '12px 16px', fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.6, color: 'var(--text-strong)', resize: 'vertical' }}
         />
       </div>
