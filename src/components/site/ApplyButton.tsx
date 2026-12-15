@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { ModalShell } from './ModalShell'
+import { sendClick, type ClickTarget } from './TrackedLink'
 
 /**
  * "Solliciteer" (like creativeskills.be): with a link it opens the poster's
@@ -9,7 +10,7 @@ import { ModalShell } from './ModalShell'
  * copying the address, all with the subject filled in. Nothing about the
  * applicant passes through Blissify.
  */
-export function ApplyButton({ method, url, email, title, label = 'Solliciteer' }: { method: 'email' | 'link'; url?: string | null; email: string; title: string; label?: string }) {
+export function ApplyButton({ method, url, email, title, label = 'Solliciteer', track }: { method: 'email' | 'link'; url?: string | null; email: string; title: string; label?: string; track?: Omit<ClickTarget, 'type'> }) {
   const [open, setOpen] = React.useState(false)
   const [copied, setCopied] = React.useState(false)
   const close = React.useCallback(() => setOpen(false), [])
@@ -17,7 +18,7 @@ export function ApplyButton({ method, url, email, title, label = 'Solliciteer' }
 
   if (method === 'link' && url) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="bl-apply-btn">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="bl-apply-btn" onClick={() => track && sendClick({ ...track, type: 'website_click' })}>
         {label} <i className="ti ti-external-link" aria-hidden="true" />
       </a>
     )
@@ -42,7 +43,7 @@ export function ApplyButton({ method, url, email, title, label = 'Solliciteer' }
           </div>
           <div style={{ display: 'grid', gap: 8 }}>
             {options.map((o) => (
-              <a key={o.label} href={o.href} target={o.external ? '_blank' : undefined} rel="noopener noreferrer" className="bl-mailoption" onClick={close}>
+              <a key={o.label} href={o.href} target={o.external ? '_blank' : undefined} rel="noopener noreferrer" className="bl-mailoption" onClick={() => { if (track) sendClick({ ...track, type: 'register_click' }); close() }}>
                 <i className={`ti ${o.icon}`} aria-hidden="true" />
                 <span>{o.label}<small>{o.hint}</small></span>
                 <i className="ti ti-chevron-right" aria-hidden="true" style={{ color: 'var(--text-meta)' }} />

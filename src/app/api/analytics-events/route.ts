@@ -30,7 +30,9 @@ export async function POST(req: Request) {
     if (kind === 'vacancy' || kind === 'workspace') {
       const ownerField = body.ownerKind === 'brand' ? 'brandId' : body.ownerKind === 'trainer' ? 'trainerId' : null
       if (!ownerField || body.ownerId == null) return NextResponse.json({ ok: false }, { status: 400 })
-      const stored = await insertEvent({ eventType: `${kind}_view`, target: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
+      // Lonne 14/12 #8: website / apply-link clicks on vacatures and werkruimtes were dropped; store them as clicks for the owner.
+      const eventType = CLICK_TYPES.has(type) ? type : `${kind}_view`
+      const stored = await insertEvent({ eventType, target: `${kind}:${id}`, [ownerField]: String(body.ownerId) })
       return NextResponse.json({ ok: true, stored })
     }
     const eventType = CLICK_TYPES.has(type) ? type : kind === 'course' ? 'course_view' : 'profile_view'

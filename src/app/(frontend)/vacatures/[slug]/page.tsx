@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { SiteChrome } from '@/components/site/SiteChrome'
 import { ApplyButton } from '@/components/site/ApplyButton'
 import { TrackPageView } from '@/components/site/TrackPageView'
+import { TrackedLink } from '@/components/site/TrackedLink'
 import { Avatar } from '@/components/ui'
 import { publicMediaUrl } from '@/lib/media'
 import { cssUrl } from '@/lib/css-url'
@@ -71,12 +72,14 @@ export default async function VacancyPage({ params }: Params) {
     ['ti-coin-euro', 'Vergoeding', compensation],
   ]
   const workdays = (v.workdays || []).map((d: string) => labelOf(WEEKDAYS, d))
+  const owner = v.brand?.id ? { kind: 'brand' as const, id: v.brand.id } : v.trainer?.id ? { kind: 'trainer' as const, id: v.trainer.id } : null
+  const track = { kind: 'vacancy' as const, id: v.id, owner }
   const applyProps = { method: (v.applyMethod === 'link' ? 'link' : 'email') as 'link' | 'email', url: v.applyUrl, email: v.contactEmail, title: v.title }
 
   return (
     <SiteChrome>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobLd) }} />
-      <TrackPageView kind="vacancy" id={v.id} owner={v.brand?.id ? { kind: 'brand', id: v.brand.id } : v.trainer?.id ? { kind: 'trainer', id: v.trainer.id } : null} />
+      <TrackPageView kind="vacancy" id={v.id} owner={owner} />
       {cover ? <div style={{ height: 'clamp(180px, 26vw, 320px)', backgroundImage: cssUrl(cover), backgroundSize: 'cover', backgroundPosition: 'center' }} /> : null}
       <div className="bl-container" style={{ paddingTop: 36, paddingBottom: 96 }}>
         <nav aria-label="Kruimelpad" style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--text-strong)', marginBottom: 22 }}>
@@ -142,11 +145,11 @@ export default async function VacancyPage({ params }: Params) {
                 <i className={`ti ${applyProps.method === 'link' ? 'ti-external-link' : 'ti-mail'}`} aria-hidden="true" />
                 {applyProps.method === 'link' ? 'Je solliciteert rechtstreeks op de website van de onderneming.' : `Je solliciteert rechtstreeks bij ${v.contactName} via e-mail. Vermeld Blissify als referentie.`}
               </p>
-              <ApplyButton {...applyProps} label="Solliciteer voor deze vacature" />
+              <ApplyButton {...applyProps} track={track} label="Solliciteer voor deze vacature" />
               <div className="bl-meta" style={{ fontSize: 13, display: 'grid', gap: 6 }}>
                 <span><i className="ti ti-user" aria-hidden="true" />{v.contactName}</span>
                 {v.contactPhone ? <span><i className="ti ti-phone" aria-hidden="true" /><a href={`tel:${v.contactPhone}`} className="bl-textlink">{v.contactPhone}</a></span> : null}
-                {v.website ? <span><i className="ti ti-world" aria-hidden="true" /><a href={v.website} target="_blank" rel="noopener noreferrer" className="bl-textlink">Website</a></span> : null}
+                {v.website ? <span><i className="ti ti-world" aria-hidden="true" /><TrackedLink kind="vacancy" entityId={v.id} owner={owner} type="website_click" href={v.website.startsWith('http') ? v.website : `https://${v.website}`} target="_blank" rel="noopener noreferrer" className="bl-textlink">Website</TrackedLink></span> : null}
               </div>
             </div>
             <SaveCourseButton course={{ kind: 'vacature', href: `/vacatures/${v.slug}`, title: v.title, category: functions || 'Vacature', provider: v.companyName, location: v.city, price: compensation || 'Vergoeding in overleg', format: types, image: cover || logo || null, providerType: v.brand ? 'brand' : 'trainer' }} />
@@ -155,7 +158,7 @@ export default async function VacancyPage({ params }: Params) {
         </div>
       </div>
 
-      <div className="bl-apply-bar"><ApplyButton {...applyProps} /></div>
+      <div className="bl-apply-bar"><ApplyButton {...applyProps} track={track} /></div>
     </SiteChrome>
   )
 }

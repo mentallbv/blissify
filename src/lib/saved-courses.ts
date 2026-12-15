@@ -11,13 +11,15 @@ import React from 'react'
  */
 
 /** What a favourite is (Lonne, Nov 2026: also werkruimtes, vacatures and producten & materiaal). Older entries have none and are courses. */
-export type SavedKind = 'opleiding' | 'werkruimte' | 'vacature' | 'merk'
+export type SavedKind = 'opleiding' | 'werkruimte' | 'vacature' | 'merk' | 'salon'
 
 export const SAVED_KIND_LABEL: Record<SavedKind, { one: string; many: string; save: string }> = {
   opleiding: { one: 'opleiding', many: 'Opleidingen', save: 'Opleiding opslaan' },
   werkruimte: { one: 'werkruimte', many: 'Werkruimtes', save: 'Werkruimte opslaan' },
   vacature: { one: 'vacature', many: 'Vacatures', save: 'Vacature opslaan' },
   merk: { one: 'merk', many: 'Producten & materiaal', save: 'Merk opslaan' },
+  // Lonne 14/12 #6: salons, professionals and academies can be saved too.
+  salon: { one: 'profiel', many: 'Salons & professionals', save: 'Profiel opslaan' },
 }
 
 export const savedKind = (c: { kind?: SavedKind }): SavedKind => c.kind || 'opleiding'

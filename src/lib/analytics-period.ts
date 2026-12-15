@@ -60,3 +60,10 @@ export function periodSeries(rows: { created_at: string }[], p: Period, labels: 
   })
   return out
 }
+
+/** Trend window per period (Lonne 14/12 #5: the trend followed no period and always said "30 dagen"). */
+export const TREND: Record<Period, { days: number; note: string; short: string }> = {
+  dag: { days: 30, note: 'de laatste 30 dagen met de 30 dagen daarvoor', short: 'laatste 30 dagen t.o.v. de 30 dagen daarvoor' },
+  maand: { days: 365, note: 'de laatste 12 maanden met de 12 maanden daarvoor', short: 'laatste 12 maanden t.o.v. de 12 maanden daarvoor' },
+  jaar: { days: 365, note: 'het laatste jaar met het jaar daarvoor', short: 'laatste jaar t.o.v. het jaar daarvoor' },
+}

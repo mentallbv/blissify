@@ -6,6 +6,7 @@ import { SiteChrome } from '@/components/site/SiteChrome'
 import { WorkspaceApply } from '@/components/site/WorkspaceApply'
 import { ReportListing } from '@/components/site/ReportListing'
 import { TrackPageView } from '@/components/site/TrackPageView'
+import { TrackedLink } from '@/components/site/TrackedLink'
 import { WorkspaceLandingPage, landingMetadata } from '@/components/site/WorkspaceLandingPage'
 import { Avatar } from '@/components/ui'
 import { publicMediaUrl } from '@/lib/media'
@@ -48,6 +49,7 @@ export default async function WorkspacePage({ params }: Params) {
   const from = w.availableFrom === 'datum' && w.availableDate ? `Vanaf ${new Date(w.availableDate).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' })}` : labelOf(AVAILABLE_FROM, w.availableFrom)
   const photos = [publicMediaUrl(w.coverImage), ...(w.gallery || []).map((g: { image?: unknown }) => publicMediaUrl(g.image as never))].filter(Boolean) as string[]
   const profileHref = w.brand?.slug ? `/merken-leveranciers/${w.brand.slug}` : w.trainer?.slug ? `/salons-professionals/${w.trainer.slug}` : null
+  const owner = w.brand?.id ? { kind: 'brand' as const, id: w.brand.id } : w.trainer?.id ? { kind: 'trainer' as const, id: w.trainer.id } : null
   const logo = publicMediaUrl(w.brand?.logo) || publicMediaUrl(w.trainer?.photo)
   const deposit = w.deposit === 'bedrag' && w.depositAmount != null ? euro(w.depositAmount) : labelOf(DEPOSIT_OPTIONS, w.deposit)
   const salonTypes = [...(w.salonTypes || []).filter((s: string) => s !== 'overig').map((s: string) => labelOf(SALON_TYPES, s)), w.salonTypeOther].filter(Boolean)
@@ -62,7 +64,7 @@ export default async function WorkspacePage({ params }: Params) {
 
   return (
     <SiteChrome>
-      <TrackPageView kind="workspace" id={w.id} owner={w.brand?.id ? { kind: 'brand', id: w.brand.id } : w.trainer?.id ? { kind: 'trainer', id: w.trainer.id } : null} />
+      <TrackPageView kind="workspace" id={w.id} owner={owner} />
       {photos.length ? (
         <div className="bl-ws-gallery">{photos.slice(0, 3).map((src, i) => <div key={i} style={{ backgroundImage: cssUrl(src) }} />)}</div>
       ) : null}
@@ -154,6 +156,14 @@ export default async function WorkspacePage({ params }: Params) {
                 <div>
                   <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 500, fontSize: 15, color: 'var(--text-brand)' }}>{w.companyName}</div>
                   {profileHref ? <a href={profileHref} className="bl-textlink" style={{ fontSize: 13 }}>Bekijk profiel</a> : null}
+                  {/* Lonne 14/12 #7: the website field was saved but never shown. */}
+                  {w.website ? (
+                    <div style={{ fontSize: 13, marginTop: 2 }}>
+                      <TrackedLink kind="workspace" entityId={w.id} owner={owner} type="website_click" href={String(w.website).startsWith('http') ? w.website : `https://${w.website}`} target="_blank" rel="noopener noreferrer" className="bl-textlink" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <i className="ti ti-world" aria-hidden="true" />Website
+                      </TrackedLink>
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <div>

@@ -1324,7 +1324,10 @@ export async function getTrainerFilterOptions(land?: string): Promise<{ groups: 
     })
     // Client round 3 #4: Locatie follows the chosen Land; without a Land both
     // countries are listed under a België / Nederland heading.
-    const byCountry = mergeLocationsByCountry(liveCities)
+    // Lonne 14/12 #1: only places that actually have a profile (no curated city list).
+    const onlyLive = (list: string[]) =>
+      Array.from(new Set(list.map((c) => c.trim()).filter((c) => c && c.toLowerCase() !== 'online'))).sort((a, b) => a.localeCompare(b, 'nl-BE'))
+    const byCountry = { be: onlyLive(liveCities.be), nl: onlyLive(liveCities.nl) }
     const cityOptions =
       land === 'be' || land === 'nl'
         ? byCountry[land].map((c) => ({ value: c, label: c }))

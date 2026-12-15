@@ -8,7 +8,7 @@ import { getMyCourses, getMyVacancies, getMyWorkspaces } from '@/lib/dashboard-d
 import { getProfileViewEvents, getCourseViewEvents, getVacancyViewEvents, getWorkspaceViewEvents, getClickEvents, getLeadsForCourses } from '@/lib/store'
 import { tierForUser } from '@/lib/tier-features'
 import { countConversions, conversionRate } from '@/lib/conversion'
-import { PERIODS, parsePeriod, inPeriod, periodLabels, periodSeries } from '@/lib/analytics-period'
+import { PERIODS, TREND, parsePeriod, inPeriod, periodLabels, periodSeries } from '@/lib/analytics-period'
 import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
@@ -43,7 +43,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
   // Werkruimte contact requests are stored as leads keyed "workspace:<id>"; vacatures store none (applicants mail the poster directly).
   const allWorkspaceLeads = await getLeadsForCourses(myWorkspaces.map((w) => `workspace:${w.id}`))
 
-  // Item 11: every figure follows the chosen period; trends always compare the last 30 days with the 30 before.
+  // Item 11: every figure follows the chosen period; trends compare the period window with the one before (TREND).
   const now = new Date()
   const views = inPeriod(allViews, period, now)
   const courseViews = inPeriod(allCourseViews, period, now)
@@ -79,12 +79,13 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
   })
   // trend: net change of course views, last 30 days vs the 30 before that
   const nowMs = Date.now()
+  const TW = TREND[period].days * DAY
   const trendByCourse = new Map<string, number>()
   allCourseViews.forEach((ev) => {
     const k = String(ev.payload_course_id)
     const t = new Date(ev.created_at).getTime()
-    if (t >= nowMs - 30 * DAY) trendByCourse.set(k, (trendByCourse.get(k) || 0) + 1)
-    else if (t >= nowMs - 60 * DAY) trendByCourse.set(k, (trendByCourse.get(k) || 0) - 1)
+    if (t >= nowMs - TW) trendByCourse.set(k, (trendByCourse.get(k) || 0) + 1)
+    else if (t >= nowMs - 2 * TW) trendByCourse.set(k, (trendByCourse.get(k) || 0) - 1)
   })
 
   // Round 4 (3.3): the same per-item view, for vacatures and werkruimtes. Their events carry "vacancy:<id>" / "workspace:<id>".
@@ -98,8 +99,8 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
     all.forEach((ev) => {
       const k = String(ev.payload_course_id)
       const t = new Date(ev.created_at).getTime()
-      if (t >= nowMs - 30 * DAY) trend.set(k, (trend.get(k) || 0) + 1)
-      else if (t >= nowMs - 60 * DAY) trend.set(k, (trend.get(k) || 0) - 1)
+      if (t >= nowMs - TW) trend.set(k, (trend.get(k) || 0) + 1)
+      else if (t >= nowMs - 2 * TW) trend.set(k, (trend.get(k) || 0) - 1)
     })
     return { total, trend }
   }
@@ -144,7 +145,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
           ))}
         </nav>
         <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.6, color: 'var(--text-meta)', margin: 0, maxWidth: 560 }}>
-          Alle cijfers gelden voor {periodInfo.note}. De trend vergelijkt altijd de laatste 30 dagen met de 30 dagen daarvoor.
+          Alle cijfers gelden voor {periodInfo.note}. De trend vergelijkt {TREND[period].note}.
         </p>
       </div>
 
@@ -257,7 +258,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
                   </th>
                   <th style={cell}>
                     Trend
-                    <InfoTooltip text="Verandering in weergaven van de laatste 30 dagen t.o.v. de 30 dagen daarvoor." label="Trend" placement="below" align="end" />
+                    <InfoTooltip text={`Verandering in weergaven: ${TREND[period].short}.`} label="Trend" placement="below" align="end" />
                   </th>
                 </tr>
               </thead>

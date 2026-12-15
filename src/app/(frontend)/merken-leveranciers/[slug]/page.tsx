@@ -9,6 +9,7 @@ import { ButtonLink, TypeBadge } from '@/components/ui'
 import { BrandTabs } from '@/components/site/BrandTabs'
 import { getBrandBySlug } from '@/lib/data'
 import { TrackPageView } from '@/components/site/TrackPageView'
+import { TrackedLink } from '@/components/site/TrackedLink'
 import { VacancyCard } from '@/components/site/VacancyCard'
 import { getVacanciesForProfile } from '@/lib/vacancies'
 import { WorkspaceCard } from '@/components/site/WorkspaceCard'
@@ -99,10 +100,10 @@ export default async function MerkPage({ params }: Params) {
                 </ButtonLink>
               ) : null}
               <SaveCourseButton tone="light" course={{ kind: 'merk', href: `/merken-leveranciers/${slug}`, title: brand.name, category: partnerType, provider: origin, location: origin, price: '', format: '', image: brand.cover || brand.logo || null, providerType: 'brand' }} />
-              {brand.website ? <a href={brand.website} target="_blank" rel="noopener noreferrer" aria-label="Website" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-world" /></a> : null}
-              {brand.social?.instagram ? <a href={brand.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-instagram" /></a> : null}
-              {brand.social?.facebook ? <a href={brand.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-facebook" /></a> : null}
-              {brand.social?.tiktok ? <a href={brand.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-tiktok" /></a> : null}
+              {brand.website ? <TrackedLink kind="brand" entityId={brand.id} type="website_click" href={brand.website} target="_blank" rel="noopener noreferrer" aria-label="Website" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-world" /></TrackedLink> : null}
+              {brand.social?.instagram ? <TrackedLink kind="brand" entityId={brand.id} type="social_click" href={brand.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-instagram" /></TrackedLink> : null}
+              {brand.social?.facebook ? <TrackedLink kind="brand" entityId={brand.id} type="social_click" href={brand.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-facebook" /></TrackedLink> : null}
+              {brand.social?.tiktok ? <TrackedLink kind="brand" entityId={brand.id} type="social_click" href={brand.social.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok" style={{ color: 'var(--blissify-chalk)', fontSize: 20 }}><i className="ti ti-brand-tiktok" /></TrackedLink> : null}
             </div>
           </div>
         </div>

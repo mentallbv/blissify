@@ -4,7 +4,7 @@ import React from 'react'
 import { CourseCard, ButtonLink } from '@/components/ui'
 import { removeSavedCourse, useSavedCourses, savedKind, SAVED_KIND_LABEL, type SavedKind } from '@/lib/saved-courses'
 
-const ORDER: SavedKind[] = ['opleiding', 'werkruimte', 'vacature', 'merk']
+const ORDER: SavedKind[] = ['opleiding', 'werkruimte', 'vacature', 'merk', 'salon']
 
 /** The visitor's favourites (this browser only), grouped per type (client round 2 #4.3, Lonne Nov 2026). */
 export function SavedCoursesList() {
@@ -17,7 +17,7 @@ export function SavedCoursesList() {
     return (
       <div style={{ background: 'var(--surface-card)', border: '0.5px solid var(--border-hairline)', borderRadius: 'var(--radius-md)', padding: '56px 32px', textAlign: 'center' }}>
         <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, lineHeight: 1.7, color: 'var(--text-meta)', margin: '0 auto 20px', maxWidth: 460 }}>
-          Je hebt nog geen favorieten. Klik op het hartje bij een opleiding, werkruimte, vacature of merk om het hier te bewaren.
+          Je hebt nog geen favorieten. Klik op het hartje bij een opleiding, werkruimte, vacature, merk of salon om het hier te bewaren.
         </p>
         <ButtonLink href="/opleidingen" variant="primary">
           Ontdek het aanbod

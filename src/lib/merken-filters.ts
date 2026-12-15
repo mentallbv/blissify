@@ -1,4 +1,3 @@
-import { BRAND_VALUES } from './brand-values'
 /**
  * Single source of truth for the Merken & Leveranciers filter groups.
  * Shared by the data layer (facet counts + query building) and the reusable
@@ -65,24 +64,7 @@ export const MERKEN_GROUPS: MerkenGroup[] = [
       { value: 'internationaal', label: 'Internationaal' },
     ],
   },
-  {
-    key: 'filosofie',
-    name: 'Merkidentiteit & waarden',
-    ui: 'dropdown',
-    multi: true,
-    options: BRAND_VALUES.map((o) => ({ value: o.value, label: o.label })),
-  },
-  {
-    key: 'extra',
-    name: 'Extra filters',
-    ui: 'dropdown',
-    multi: true,
-    options: [
-      { value: 'met-opleidingen', label: 'Alleen met opleidingen' },
-      { value: 'nieuw', label: 'Nieuw op Blissify' },
-      { value: 'top-beoordeeld', label: 'Top beoordeeld' },
-    ],
-  },
+  // Lonne 14/12 #9: "Merkidentiteit & waarden" and "Extra filters" removed so the brands overview stays simpler than Producten & materiaal.
 ]
 
 export type MerkenFacets = Record<string, Record<string, number>>

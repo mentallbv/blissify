@@ -12,6 +12,7 @@ import { getVacanciesForProfile } from '@/lib/vacancies'
 import { WorkspaceCard } from '@/components/site/WorkspaceCard'
 import { getWorkspacesForProfile } from '@/lib/workspaces'
 import { TrackedLink } from '@/components/site/TrackedLink'
+import { SaveCourseButton } from '@/components/site/SaveCourseButton'
 import { getProviderBySlug } from '@/lib/data'
 import { cssUrl } from '@/lib/css-url'
 
@@ -84,11 +85,11 @@ export default async function ProviderProfilePage({ params }: Params) {
               ) : null}
             </div>
           </div>
-          {p.email ? (
-            <div className="bl-provider-hero-cta">
-              <ButtonLink href={`mailto:${p.email}`} variant="light">Contacteer opleider</ButtonLink>
-            </div>
-          ) : null}
+          <div className="bl-provider-hero-cta" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {p.email ? <ButtonLink href={`mailto:${p.email}`} variant="light">Contacteer opleider</ButtonLink> : null}
+            {/* Lonne 14/12 #6: save a salon / academy, like brands. */}
+            <SaveCourseButton tone="light" course={{ kind: 'salon', href: `/salons-professionals/${slug}`, title: p.name, category: 'Salon & professional', provider: p.name, location: place, price: '', format: '', image: p.cover || p.logo || null, providerType: 'trainer' }} />
+          </div>
         </div>
       </header>
 
