@@ -17,6 +17,14 @@ export function countConversions(clicks: AnalyticsEvent[], leadCount: number): n
   return n + leadCount
 }
 
+/**
+ * A vacature lead: the visitor opened the apply link, chose a mail option or copied the address.
+ * The application itself goes straight to the poster. Before Dec 2026 mail options were stored as register_click.
+ */
+export function isVacancyLead(ev: AnalyticsEvent): boolean {
+  return ev.event_type === 'apply_click' || (ev.event_type === 'register_click' && Boolean(ev.payload_course_id?.startsWith('vacancy:')))
+}
+
 export function conversionRate(conversions: number, views: number): string {
   return views > 0 ? `${((conversions / views) * 100).toFixed(1).replace('.', ',')}%` : '-'
 }

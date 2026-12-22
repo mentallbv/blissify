@@ -7,7 +7,7 @@ import { getCurrentUser, getCurrentProfile } from '@/lib/session'
 import { getMyCourses, getMyVacancies, getMyWorkspaces } from '@/lib/dashboard-data'
 import { getProfileViewEvents, getCourseViewEvents, getVacancyViewEvents, getWorkspaceViewEvents, getClickEvents, getLeadsForCourses } from '@/lib/store'
 import { tierForUser } from '@/lib/tier-features'
-import { countConversions, conversionRate } from '@/lib/conversion'
+import { countConversions, conversionRate, isVacancyLead } from '@/lib/conversion'
 import { PERIODS, TREND, parsePeriod, inPeriod, periodLabels, periodSeries } from '@/lib/analytics-period'
 import { redirect } from 'next/navigation'
 
@@ -40,7 +40,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
     getVacancyViewEvents(ownerRef),
     getWorkspaceViewEvents(ownerRef),
   ])
-  // Werkruimte contact requests are stored as leads keyed "workspace:<id>"; vacatures store none (applicants mail the poster directly).
+  // Werkruimte contact requests are stored as leads keyed "workspace:<id>"; vacature leads are apply clicks (applicants contact the poster directly).
   const allWorkspaceLeads = await getLeadsForCourses(myWorkspaces.map((w) => `workspace:${w.id}`))
 
   // Item 11: every figure follows the chosen period; trends compare the period window with the one before (TREND).
@@ -108,9 +108,13 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
   const wsStats = perItem(workspaceViews, allWorkspaceViews)
   const wsLeads = new Map<string, number>()
   workspaceLeads.forEach((l) => wsLeads.set(String(l.payload_course_id), (wsLeads.get(String(l.payload_course_id)) || 0) + 1))
+  // Applications go straight to the poster, so a vacature lead is a click on "Solliciteer" (link, mail option or copied address).
+  const vacancyLeads = clicks.filter(isVacancyLead)
+  const vacLeads = new Map<string, number>()
+  vacancyLeads.forEach((ev) => vacLeads.set(String(ev.payload_course_id), (vacLeads.get(String(ev.payload_course_id)) || 0) + 1))
   const itemTables = [
-    { title: 'Per vacature', col: 'Vacature', withLeads: false, rows: myVacancies.map((v) => ({ id: v.id, name: v.title, key: `vacancy:${v.id}` })), stats: vacStats },
-    { title: 'Per werkruimte', col: 'Werkruimte', withLeads: true, rows: myWorkspaces.map((w) => ({ id: w.id, name: w.title, key: `workspace:${w.id}` })), stats: wsStats },
+    { title: 'Per vacature', col: 'Vacature', leadLabel: 'Sollicitatieklikken', leads: vacLeads, rows: myVacancies.map((v) => ({ id: v.id, name: v.title, key: `vacancy:${v.id}` })), stats: vacStats },
+    { title: 'Per werkruimte', col: 'Werkruimte', leadLabel: 'Aanvragen', leads: wsLeads, rows: myWorkspaces.map((w) => ({ id: w.id, name: w.title, key: `workspace:${w.id}` })), stats: wsStats },
   ].filter((t) => t.rows.length > 0)
 
   const topCourses = [...courses]
@@ -174,6 +178,11 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
           label="Aanvragen"
           value={nf(leads.length)}
           info="Het aantal keer dat bezoekers via je profiel of een opleiding rechtstreeks informatie hebben aangevraagd."
+        />
+        <MetricCard
+          label={"Sollicitatie\u00ADklikken"}
+          value={nf(vacancyLeads.length)}
+          info="Het aantal keer dat bezoekers bij je vacatures op solliciteren klikten: via de sollicitatielink, een mailoptie of door het e-mailadres te kopiëren. De sollicitatie zelf komt rechtstreeks bij jou terecht."
         />
         <MetricCard
           label={"Website\u00ADklikken"}
@@ -297,7 +306,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
                     <tr style={{ textAlign: 'left', color: 'var(--text-meta)' }}>
                       <th style={cell}>{t.col}</th>
                       <th style={cell}>Weergaven</th>
-                      {t.withLeads ? <th style={cell}>Aanvragen</th> : null}
+                      <th style={cell}>{t.leadLabel}</th>
                       <th style={cell}>Trend</th>
                     </tr>
                   </thead>
@@ -306,7 +315,7 @@ export default async function DashboardAnalyticsPage({ searchParams }: { searchP
                       <tr key={r.id}>
                         <td style={{ ...cell, color: 'var(--text-strong)' }}>{r.name}</td>
                         <td style={cell}>{nf(t.stats.total.get(r.key) || 0)}</td>
-                        {t.withLeads ? <td style={cell}>{wsLeads.get(r.key) || 0}</td> : null}
+                        <td style={cell}>{nf(t.leads.get(r.key) || 0)}</td>
                         <td style={cell}>{trendCell(t.stats.trend.get(r.key) || 0)}</td>
                       </tr>
                     ))}

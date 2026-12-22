@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-export type TrackType = 'website_click' | 'social_click' | 'register_click'
+export type TrackType = 'website_click' | 'social_click' | 'register_click' | 'apply_click'
 
 /**
  * An anchor that fires a fire-and-forget analytics click event before letting

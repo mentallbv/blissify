@@ -4,6 +4,16 @@ import React from 'react'
 import { ModalShell } from './ModalShell'
 import { sendClick, type ClickTarget } from './TrackedLink'
 
+// One lead per visitor per vacature: the page has two apply buttons and the dialog several options.
+const counted = new Set<string>()
+function countApply(track?: Omit<ClickTarget, 'type'>) {
+  if (!track || track.id == null) return
+  const key = `${track.kind}:${track.id}`
+  if (counted.has(key)) return
+  counted.add(key)
+  sendClick({ ...track, type: 'apply_click' })
+}
+
 /**
  * "Solliciteer" (like creativeskills.be): with a link it opens the poster's
  * site; with email a dialog offers Gmail, Outlook, the default mail app or
@@ -18,7 +28,7 @@ export function ApplyButton({ method, url, email, title, label = 'Solliciteer', 
 
   if (method === 'link' && url) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="bl-apply-btn" onClick={() => track && sendClick({ ...track, type: 'website_click' })}>
+      <a href={url} target="_blank" rel="noopener noreferrer" className="bl-apply-btn" onClick={() => countApply(track)}>
         {label} <i className="ti ti-external-link" aria-hidden="true" />
       </a>
     )
@@ -43,7 +53,7 @@ export function ApplyButton({ method, url, email, title, label = 'Solliciteer', 
           </div>
           <div style={{ display: 'grid', gap: 8 }}>
             {options.map((o) => (
-              <a key={o.label} href={o.href} target={o.external ? '_blank' : undefined} rel="noopener noreferrer" className="bl-mailoption" onClick={() => { if (track) sendClick({ ...track, type: 'register_click' }); close() }}>
+              <a key={o.label} href={o.href} target={o.external ? '_blank' : undefined} rel="noopener noreferrer" className="bl-mailoption" onClick={() => { countApply(track); close() }}>
                 <i className={`ti ${o.icon}`} aria-hidden="true" />
                 <span>{o.label}<small>{o.hint}</small></span>
                 <i className="ti ti-chevron-right" aria-hidden="true" style={{ color: 'var(--text-meta)' }} />
@@ -53,6 +63,7 @@ export function ApplyButton({ method, url, email, title, label = 'Solliciteer', 
               type="button"
               className="bl-mailoption"
               onClick={async () => {
+                countApply(track)
                 await navigator.clipboard?.writeText(email).catch(() => {})
                 setCopied(true)
                 setTimeout(() => setCopied(false), 2000)

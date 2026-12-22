@@ -195,5 +195,5 @@ export async function getClickEvents(opts: { trainerId?: number; brandId?: numbe
   if (opts.trainerId) or.push({ trainerId: { equals: String(opts.trainerId) } })
   if (opts.courseIds?.length) or.push({ target: { in: ids(opts.courseIds) } })
   if (!or.length) return []
-  return (await findAll('analytics-events', { and: [{ eventType: { in: ['website_click', 'social_click', 'register_click'] } }, { or }] }, 'createdAt')).map(toEvent)
+  return (await findAll('analytics-events', { and: [{ eventType: { in: ['website_click', 'social_click', 'register_click', 'apply_click'] } }, { or }] }, 'createdAt')).map(toEvent)
 }

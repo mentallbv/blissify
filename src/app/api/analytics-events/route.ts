@@ -12,7 +12,7 @@ const KIND_FIELD: Record<string, 'target' | 'trainerId' | 'brandId'> = {
 
 // Click event types (view is the default). event_type is a free-form column,
 // so no schema change is needed to add these.
-const CLICK_TYPES = new Set(['website_click', 'social_click', 'register_click'])
+const CLICK_TYPES = new Set(['website_click', 'social_click', 'register_click', 'apply_click'])
 
 /** POST /api/analytics-events - record a lightweight analytics event. Public. */
 export async function POST(req: Request) {
