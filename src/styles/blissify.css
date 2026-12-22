@@ -640,7 +640,6 @@ a.bl-providercard:hover,
 .blnav-dropdown:hover .blnav-dropdown-toggle .ti, .blnav-dropdown.is-open .blnav-dropdown-toggle .ti { transform: rotate(180deg); }
 .blnav-dropdown-toggle:focus-visible { outline: 2px solid var(--blissify-terracotta); outline-offset: 4px; border-radius: 4px; }
 .blnav-links .blnav-dropdown-menu a { color: var(--text-strong); }
-.blnav-divider { width: 1px; height: 22px; background: var(--border-strong); margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .blnav-dropdown-toggle .ti { transition: none; } }
 .blnav-dropdown-menu a {
   padding: 10px 12px;

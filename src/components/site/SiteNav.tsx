@@ -78,7 +78,6 @@ export function SiteNav({ user = null }: { user?: { name?: string | null; role?:
               {PROVIDERS.map((p) => <a key={p.slug} href={p.href}>{p.label}</a>)}
             </div>
           </div>
-          <span className="blnav-divider" aria-hidden="true" />
         </nav>
         <div className="blnav-right">
           {savedCount ? (
