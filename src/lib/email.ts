@@ -5,8 +5,10 @@
  * instead of throwing, so form submissions never break on email errors.
  */
 
+import { emailLayout } from './email-layout'
+
 const RESEND_KEY = process.env.RESEND_API_KEY
-const FROM = 'Blissify <noreply@blissify.be>'
+const FROM = process.env.EMAIL_FROM || 'Blissify <noreply@blissify.be>'
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'lonne@blissify.be'
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://blissify.be'
 
@@ -18,7 +20,7 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
 }
 
-/** Wraps plain lines into a minimal branded HTML body. Each line is escaped. */
+/** Wraps plain lines into the branded layout. Each line is escaped. */
 export function emailHtml(lines: string[], buttonLabel = 'E-mailadres bevestigen'): string {
   const body = lines
     .map((l) => {
@@ -30,7 +32,7 @@ export function emailHtml(lines: string[], buttonLabel = 'E-mailadres bevestigen
       return `<p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#2C3440">${escapeHtml(l)}</p>`
     })
     .join('')
-  return `<div style="font-family:Arial,Helvetica,sans-serif;background:#E1E6EA;padding:32px"><div style="max-width:520px;margin:0 auto;background:#fff;border:0.5px solid #E6D7CC;border-radius:8px;padding:32px"><div style="font-size:22px;letter-spacing:-0.01em;color:#5A697C;margin-bottom:20px">Blissify</div>${body}</div></div>`
+  return emailLayout({ siteUrl: SITE_URL, content: `<div style="font-family:Arial,Helvetica,sans-serif">${body}</div>` })
 }
 
 /** Sends one email. Returns true on success, false otherwise (never throws). */
@@ -40,6 +42,9 @@ export async function sendEmail(opts: {
   html?: string
   text?: string
   replyTo?: string
+  headers?: Record<string, string>
+  /** Resend drops a repeat with the same key within 24 hours. */
+  idempotencyKey?: string
 }): Promise<boolean> {
   if (!RESEND_KEY) {
     console.warn('[email] RESEND_API_KEY ontbreekt - e-mail niet verstuurd naar', opts.to)
@@ -48,7 +53,7 @@ export async function sendEmail(opts: {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json', ...(opts.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : {}) },
       body: JSON.stringify({
         from: FROM,
         to: Array.isArray(opts.to) ? opts.to : [opts.to],
@@ -56,6 +61,7 @@ export async function sendEmail(opts: {
         html: opts.html,
         text: opts.text,
         reply_to: opts.replyTo,
+        headers: opts.headers,
       }),
     })
     if (!res.ok) {

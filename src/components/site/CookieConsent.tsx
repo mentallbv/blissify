@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { Button } from '@/components/ui'
-import { CONSENT_KEY, OPEN_EVENT } from '@/lib/consent'
+import { CHOSEN_EVENT, CONSENT_KEY, OPEN_EVENT } from '@/lib/consent'
 
 /**
  * Cookie banner with Google Consent Mode v2. Analytics and marketing tags in
@@ -48,6 +48,7 @@ export function CookieConsent() {
   const save = (c: Choice) => {
     try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ ...c, at: new Date().toISOString() })) } catch {}
     apply(c)
+    window.dispatchEvent(new Event(CHOSEN_EVENT))
     setChoice(c)
     setOpen(false)
     setDetails(false)

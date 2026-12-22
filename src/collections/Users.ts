@@ -329,6 +329,19 @@ export const Users: CollectionConfig = {
       admin: { position: 'sidebar', readOnly: true, description: 'Start van de bewaartermijn van twaalf maanden.' },
     },
     {
+      name: 'weeklyReportOptOut',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Geen weekrapport ontvangen',
+      admin: { position: 'sidebar', description: 'Aangevinkt via de link "Weekrapport stopzetten" in de e-mail.' },
+    },
+    {
+      name: 'weeklyReportSentAt',
+      type: 'date',
+      access: { update: adminOnlyField },
+      admin: { position: 'sidebar', readOnly: true, description: 'Laatste weekrapport.' },
+    },
+    {
       name: 'mollieCustomerId',
       type: 'text',
       access: { read: adminOnlyField, update: adminOnlyField },

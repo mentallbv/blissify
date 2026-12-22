@@ -1,6 +1,9 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { ADMIN_EMAIL, SITE_URL, emailHtml, sendEmail } from '@/lib/email'
+import { welcomeMail } from '@/lib/email-content'
+import { mailchimpAddRegistration } from '@/lib/mailchimp'
 
 function slugify(input: string): string {
   return (
@@ -98,6 +101,19 @@ export async function POST(req: Request) {
       await payload.delete({ collection: 'users', id: user.id, overrideAccess: true }).catch(() => {})
       throw profileErr
     }
+
+    // Sent from here, not from a separate public endpoint that anyone could use to mail strangers.
+    after(async () => {
+      await Promise.all([
+        sendEmail({ to: email, ...welcomeMail(SITE_URL, name, role) }),
+        sendEmail({
+          to: ADMIN_EMAIL,
+          subject: `Nieuwe aanbieder geregistreerd - ${name}`,
+          html: emailHtml([`${name} heeft zich geregistreerd als ${role === 'brand' ? 'merk of leverancier' : 'salon of professional'}.`, `${SITE_URL}/admin`], 'Naar het adminpaneel'),
+        }),
+        body.tips === true ? mailchimpAddRegistration(email, role, name) : null,
+      ])
+    })
 
     return NextResponse.json({ ok: true, role })
   } catch (err) {

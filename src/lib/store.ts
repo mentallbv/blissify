@@ -173,6 +173,17 @@ async function eventsFor(eventType: string, opts: { trainerId?: number; brandId?
   return (await findAll('analytics-events', { and: [{ eventType: { equals: eventType } }, owner] }, 'createdAt')).map(toEvent)
 }
 
+/** Every event / request in [from, to), for the weekly provider report. Throws, so a failed read never becomes a report full of zeros. */
+export async function getActivityBetween(from: Date, to: Date): Promise<{ events: AnalyticsEvent[]; leads: Lead[] }> {
+  const payload = await db()
+  const where = { and: [{ createdAt: { greater_than_equal: from.toISOString() } }, { createdAt: { less_than: to.toISOString() } }] } as never
+  const [events, leads] = await Promise.all([
+    payload.find({ collection: 'analytics-events', where, depth: 0, pagination: false, overrideAccess: true }),
+    payload.find({ collection: 'leads', where, depth: 0, pagination: false, overrideAccess: true }),
+  ])
+  return { events: (events.docs as Doc[]).map(toEvent), leads: (leads.docs as Doc[]).map(toLead) }
+}
+
 export const getProfileViewEvents = (opts: { trainerId?: number; brandId?: number }) => eventsFor('profile_view', opts)
 /** vacancy_view events for a profile's vacatures. */
 export const getVacancyViewEvents = (opts: { trainerId?: number; brandId?: number }) => eventsFor('vacancy_view', opts)

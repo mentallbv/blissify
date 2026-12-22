@@ -251,6 +251,14 @@ export interface User {
    */
   subscriptionInactiveSince?: string | null;
   /**
+   * Aangevinkt via de link "Weekrapport stopzetten" in de e-mail.
+   */
+  weeklyReportOptOut?: boolean | null;
+  /**
+   * Laatste weekrapport.
+   */
+  weeklyReportSentAt?: string | null;
+  /**
    * Mollie Customer ID (auto-ingevuld)
    */
   mollieCustomerId?: string | null;
@@ -1688,6 +1696,8 @@ export interface UsersSelect<T extends boolean = true> {
   pendingSubscriptionBillingCycle?: T;
   pendingSubscriptionEffectiveAt?: T;
   subscriptionInactiveSince?: T;
+  weeklyReportOptOut?: T;
+  weeklyReportSentAt?: T;
   mollieCustomerId?: T;
   mollieSubscriptionId?: T;
   responseTemplates?:

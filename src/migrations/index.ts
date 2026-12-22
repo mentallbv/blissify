@@ -50,6 +50,7 @@ import * as migration_20261013_pricing_remove_product_launch from './20261013_pr
 import * as migration_20261013_duration_unit_modules from './20261013_duration_unit_modules';
 import * as migration_20261013_remove_kleine_groepen from './20261013_remove_kleine_groepen';
 import * as migration_20260925_trainer_collaborating_brands from './20260925_trainer_collaborating_brands';
+import * as migration_20261222_weekly_report from './20261222_weekly_report';
 
 export const migrations = [
   {
@@ -311,5 +312,10 @@ export const migrations = [
     up: migration_20261215_brand_reviews.up,
     down: migration_20261215_brand_reviews.down,
     name: '20261215_brand_reviews',
+  },
+  {
+    up: migration_20261222_weekly_report.up,
+    down: migration_20261222_weekly_report.down,
+    name: '20261222_weekly_report',
   },
 ];

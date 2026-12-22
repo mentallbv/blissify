@@ -29,6 +29,7 @@ export function AuthForm({
   const [chamberOfCommerceNumber, setChamberOfCommerceNumber] = React.useState('')
   const [billingCountry, setBillingCountry] = React.useState('BE')
   const [professionalBuyerConfirmed, setProfessionalBuyerConfirmed] = React.useState(false)
+  const [tips, setTips] = React.useState(false)
   const [role, setRole] = React.useState<'trainer' | 'brand'>(initialRole)
   const [error, setError] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(false)
@@ -65,16 +66,10 @@ export function AuthForm({
         const res = await fetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password, role, vatNumber, chamberOfCommerceNumber, billingCountry, professionalBuyerConfirmed }),
+          body: JSON.stringify({ name, email, password, role, vatNumber, chamberOfCommerceNumber, billingCountry, professionalBuyerConfirmed, tips }),
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data?.error || 'Registratie mislukt.')
-        // Welcome + admin notification emails (best-effort, non-blocking).
-        fetch('/api/register-aanbieder', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, role }),
-        }).catch(() => {})
         await login()
         const onboardingParams = new URLSearchParams()
         if (initialTier) onboardingParams.set('tier', initialTier)
@@ -170,6 +165,12 @@ export function AuthForm({
       ) : null}
       <Input label="E-mailadres" type="email" placeholder="jouw@email.be" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <Input label="Wachtwoord" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      {register ? (
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.5, color: 'var(--text-body)' }}>
+          <input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>Ja, stuur mij tips om Blissify te gebruiken en vraag later naar mijn ervaring. Uitschrijven kan altijd.</span>
+        </label>
+      ) : null}
       {!register ? (
         <a href={`/wachtwoord-vergeten${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="bl-textlink" style={{ alignSelf: 'flex-end', margin: '-6px 0 0', fontFamily: 'var(--font-ui)', fontSize: 13 }}>
           Wachtwoord vergeten?

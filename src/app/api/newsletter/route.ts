@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { TOPICS } from '@/lib/email-content'
 import { mailchimpConfigured, newsletterSignup, type Audience } from '@/lib/mailchimp'
 
 /** POST /api/newsletter - subscribe an email to the Mailchimp audience. */
@@ -11,9 +12,14 @@ export async function POST(req: Request) {
     }
     const audience: Audience | undefined = body.audience === 'professional' || body.audience === 'consumer' ? body.audience : undefined
 
-    const result = await newsletterSignup(email, audience)
+    // The popup sends topics and asks for the privacy checkbox; the footer sends neither.
+    const topics = Array.isArray(body.topics) ? TOPICS.filter((t) => body.topics.includes(t)) : undefined
+    if (topics && !topics.length) return NextResponse.json({ error: 'Kies minstens één onderwerp.' }, { status: 400 })
+    if (topics && body.privacy !== true) return NextResponse.json({ error: 'Ga akkoord met de privacyverklaring om je in te schrijven.' }, { status: 400 })
+
+    const result = await newsletterSignup(email, audience, topics)
     if (result.alreadySubscribed) {
-      return NextResponse.json({ success: true, message: 'Je bent al ingeschreven voor de Blissify nieuwsbrief.' })
+      return NextResponse.json({ success: true, message: topics ? 'Je was al ingeschreven. We hebben je onderwerpen toegevoegd.' : 'Je bent al ingeschreven voor de Blissify nieuwsbrief.' })
     }
     if (result.ok) {
       // Double opt-in: Mailchimp sends the confirmation mail (only once it is configured).
