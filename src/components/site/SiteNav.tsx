@@ -59,7 +59,7 @@ export function SiteNav({ user = null }: { user?: { name?: string | null; role?:
   }
 
   return (
-    <div className={'blnav-wrap' + (scrolled ? ' is-scrolled' : '')}>
+    <div className={'blnav-wrap' + (scrolled ? ' is-scrolled' : '')} data-logged-in={user ? '' : undefined}>
       <div className="blnav-inner">
         <a className="blnav-wm" href="/" aria-label="Blissify home">
           <Logo height={30} />

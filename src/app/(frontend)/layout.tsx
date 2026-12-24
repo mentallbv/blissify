@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import '../../styles/blissify.css'
 import { CookieConsent } from '@/components/site/CookieConsent'
+import { NewsletterPopup } from '@/components/site/NewsletterPopup'
 import { CONSENT_KEY } from '@/lib/consent'
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
         </noscript>
         {children}
         <CookieConsent />
+        <NewsletterPopup />
       </body>
     </html>
   )

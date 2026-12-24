@@ -8,12 +8,17 @@ import { TOPICS, type Topic } from '@/lib/email-content'
 import { ModalShell } from './ModalShell'
 
 const KEY = 'bl-newsletter-popup'
+const DUE = 'bl-newsletter-due'
 const DELAY = 25_000
 const SNOOZE = 30 * 86_400_000
 /** Pages where someone is busy with something else. */
 const SKIP = /^\/(inloggen|registreren|onboarding|dashboard|wachtwoord|betaling|review|klachten|contact)/
 
-/** Newsletter popup: once per 30 days, 25 seconds after the cookie choice, never over another dialog. */
+/**
+ * Newsletter popup: once per 30 days, 25 seconds after the cookie choice, never
+ * over another dialog and not for logged-in users. Mounted once in the layout;
+ * the due time lives in sessionStorage so clicking around does not restart it.
+ */
 export function NewsletterPopup() {
   const path = usePathname()
   const [open, setOpen] = React.useState(false)
@@ -28,12 +33,15 @@ export function NewsletterPopup() {
     if (skip) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const show = () => {
+      if (document.querySelector('[data-logged-in]')) return
       if (document.querySelector('[aria-modal="true"]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) timer = setTimeout(show, 10_000)
       else setOpen(true)
     }
     const start = () => {
       clearTimeout(timer)
-      timer = setTimeout(show, DELAY)
+      const due = Number(sessionStorage.getItem(DUE)) || Date.now() + DELAY
+      sessionStorage.setItem(DUE, String(due))
+      timer = setTimeout(show, Math.max(due - Date.now(), 2_000))
     }
     try {
       const hiddenUntil = Number(localStorage.getItem(KEY) || 0)
@@ -76,7 +84,7 @@ export function NewsletterPopup() {
     }
   }
 
-  if (!open) return null
+  if (!open || skip) return null
   return (
     <ModalShell title="Waar wil je over geïnformeerd worden?" subtitle={done ? undefined : 'Elke week het nieuwste aanbod in je mailbox.'} onClose={close} width={460}>
       {done ? (
