@@ -86,7 +86,7 @@ export function NewsletterPopup() {
 
   if (!open || skip) return null
   return (
-    <ModalShell title="Waar wil je over geïnformeerd worden?" subtitle={done ? undefined : 'Elke week het nieuwste aanbod in je mailbox.'} onClose={close} width={460}>
+    <ModalShell title={done ? 'Je inschrijving' : 'Waar wil je over geïnformeerd worden?'} subtitle={done ? undefined : 'Elke week het nieuwste aanbod in je mailbox.'} onClose={close} width={460}>
       {done ? (
         <div style={{ display: 'grid', gap: 18 }}>
           <p role="status" style={{ fontFamily: 'var(--font-ui)', fontSize: 15, lineHeight: 1.7, color: 'var(--text-body)', margin: 0 }}>{message}</p>
